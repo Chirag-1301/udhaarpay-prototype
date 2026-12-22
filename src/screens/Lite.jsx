@@ -113,7 +113,7 @@ export default function LiteApp({ w, d, t, setLang }) {
             {now.map((i) => <div key={i.id} className="l-row"><Avatar letter={initial(t, i.id)} color={LETTER_COLORS[i.id]} size={46} /><div className="grow"><div className="l-name">{t.who(i.id)} · {rupees(i.amount)}</div><div className="l-sub">{i.action}</div></div></div>)}
           </div>
           {w.planApproved ? <div className="l-done"><Icon name="check" size={28} color="#0F7A45" width={3} />{t('lite_sent')}</div>
-            : <button className="l-yes" onClick={() => d({ type: 'approvePlan' })}><Icon name="check" size={30} color="#fff" width={3} />{t('lite_yes')}</button>}
+            : <button className="l-yes" data-tour="approve-plan" onClick={() => d({ type: 'approvePlan' })}><Icon name="check" size={30} color="#fff" width={3} />{t('lite_yes')}</button>}
         </>
       );
       break;
@@ -129,7 +129,7 @@ export default function LiteApp({ w, d, t, setLang }) {
             <div className="l-q sm">{t('alert_ask_btn', { amount: rupees(900) })}?</div>
           </div>
           {w.alertDone ? <div className="l-done"><Icon name="check" size={28} color="#0F7A45" width={3} />{t('lite_sent')}</div>
-            : <button className="l-yes" onClick={() => d({ type: 'alert' })}><Icon name="check" size={30} color="#fff" width={3} />{t('lite_yes')}</button>}
+            : <button className="l-yes" data-tour="alert-ask" onClick={() => d({ type: 'alert' })}><Icon name="check" size={30} color="#fff" width={3} />{t('lite_yes')}</button>}
           <button className="l-no" onClick={() => go('today')}>{t('lite_no')}</button>
         </>
       );
@@ -144,7 +144,7 @@ export default function LiteApp({ w, d, t, setLang }) {
               <div className="l-q">{t('lite_request', { name: t.who(r.id), amount: rupees(r.amount) })}</div>
               <div className="l-late">{t('appr_over', { owed: rupees(w.cust[r.id].owes), n: w.cust[r.id].pastDue, limit: rupees(w.limit) })}</div>
             </div>
-            <button className="l-yes" onClick={() => d({ type: 'decide', mode: 'part' })}><Icon name="check" size={30} color="#fff" width={3} />{t('lite_part', { amount: rupees(900) })}</button>
+            <button className="l-yes" data-tour="appr-part" onClick={() => d({ type: 'decide', mode: 'part' })}><Icon name="check" size={30} color="#fff" width={3} />{t('lite_part', { amount: rupees(900) })}</button>
             <button className="l-no" onClick={() => d({ type: 'decide', mode: 'yes' })}>{t('lite_allow')}</button>
             <button className="l-no" onClick={() => d({ type: 'decide', mode: 'no' })}>{t('lite_deny')}</button>
           </>

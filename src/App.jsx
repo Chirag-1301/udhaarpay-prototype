@@ -9,6 +9,7 @@ import MobileApp from './screens/Mobile.jsx';
 import LiteApp from './screens/Lite.jsx';
 import WebApp from './screens/Web.jsx';
 import { ComingSoonSteps } from './screens/Shared.jsx';
+import Tour, { TOUR } from './components/Tour.jsx';
 
 const tEn = makeT('en');
 
@@ -33,6 +34,7 @@ export default function App() {
   const [explore, setExplore] = useState(false);
   const [sound, setSound] = useState(true);
   const [step, setStep] = useState(0);
+  const [tour, setTour] = useState(true); // guided tips: highlight what to click, blur the rest
   const [w, d] = useReducer(reducer, null, () => worldAt(0));
 
   const ts = makeT(siteLang);
@@ -44,6 +46,12 @@ export default function App() {
     setStep(n);
     d({ type: 'set', world: { ...worldAt(n), stamp: Date.now() } });
   }, []);
+
+  // the tour's click already showed the next screen (soft), or the next step needs its prepared state (hard)
+  const tourAdvance = useCallback((kind) => {
+    if (kind === 'hard') goStep(step + 1);
+    else setStep((s) => Math.min(STEPS.length - 1, s + 1));
+  }, [goStep, step]);
 
   // changing the site language also changes the apps, so a reviewer only needs one switch
   const changeSite = (code) => { setSiteLang(code); setShopLang(code); setBuyerLang(code); };
@@ -74,6 +82,7 @@ export default function App() {
   const firstOf = (s) => STEPS.findIndex((x) => x.sec === s);
   const isWeb = device === 'web';
   const last = step === STEPS.length - 1;
+  const touring = tour && !explore;
 
   // buyer device
   const smart = w.buyerDevice === 'smart';
@@ -147,8 +156,9 @@ export default function App() {
       <div className="progress"><div style={{ width: ((step + 1) / STEPS.length) * 100 + '%' }} /></div>
       <div className="story-btns">
         <button className="btn-ghost" onClick={() => goStep(step - 1)} disabled={step === 0}>← {ts('back')}</button>
-        <button className="btn-navy" onClick={() => (last ? goStep(0) : goStep(step + 1))}>{last ? ts('restart') : ts('next') + ' →'}</button>
+        <button className="btn-navy" data-tour="next" onClick={() => (last ? goStep(0) : goStep(step + 1))}>{last ? ts('restart') : ts('next') + ' →'}</button>
       </div>
+      <button className="tips-link" onClick={() => setTour(!tour)}>{tour ? ts('tour_hide') : ts('tour_show')}</button>
     </div>
   );
 
@@ -186,7 +196,7 @@ export default function App() {
   );
 
   return (
-    <div className="app">
+    <div className={'app' + (touring ? ' tour ' + TOUR[step].focus.map((f) => 'tf-' + f).join(' ') : '')}>
       <header lang={siteLang}>
         <div className="top"><div className="top-row">
         <div className="brand">
@@ -239,6 +249,7 @@ export default function App() {
           </section>
         </main>
       )}
+      {touring && <Tour step={step} cfg={TOUR[step]} ts={ts} onAdvance={tourAdvance} onHide={() => setTour(false)} />}
       <Analytics />
     </div>
   );

@@ -649,3 +649,30 @@ button.obc-field { text-align: left; font: inherit; color: inherit; background: 
 .suggest { margin-top: 6px; background: #EEF3FF; border-radius: 10px; padding: 8px 10px; font-size: 14px; color: var(--navy); line-height: 1.35; }
 .rulebar { background: var(--navy); color: #fff; border-radius: 12px; padding: 10px 12px; font-size: 13.5px; line-height: 1.35; }
 .okbar.grow { flex: 1; justify-content: center; }
+
+/* ---------- guided tour: blur what isn't needed, ring the one thing to click ---------- */
+.app header .top, .app header .sections, .app .controls, .app .col-label, .app .hint,
+.app .col.buyer .device-wrap, .app .col.shop .device-wrap, .app .webcol .browser, .app .cs-card { transition: filter .3s ease, opacity .3s ease; }
+.app.tour header .top, .app.tour header .sections, .app.tour .controls, .app.tour .col-label, .app.tour .hint { filter: blur(2px); opacity: .45; }
+.app.tour:not(.tf-buyer) .col.buyer .device-wrap,
+.app.tour:not(.tf-shop) .col.shop .device-wrap,
+.app.tour:not(.tf-shop) .webcol .browser,
+.app.tour:not(.tf-mid) .cs-card { filter: blur(3px) saturate(.6); opacity: .5; }
+.tour-ring { position: fixed; z-index: 900; pointer-events: none; border: 3px solid #3395FF; border-radius: 12px;
+  transition: left .25s ease, top .25s ease, width .25s ease, height .25s ease; animation: tourPulse 1.5s ease-in-out infinite; }
+@keyframes tourPulse {
+  0%, 100% { box-shadow: 0 0 0 3px rgba(51,149,255,.35), 0 0 0 200vmax rgba(7,38,84,.14); }
+  50% { box-shadow: 0 0 0 10px rgba(51,149,255,.1), 0 0 0 200vmax rgba(7,38,84,.14); }
+}
+.tour-tip { position: fixed; z-index: 901; background: #072654; color: #fff; border-radius: 12px; padding: 12px 14px 10px;
+  box-shadow: 0 12px 32px rgba(7,38,84,.35); transition: left .25s ease, top .25s ease; }
+.tour-tip::before { content: ''; position: absolute; width: 12px; height: 12px; background: #072654; transform: rotate(45deg); }
+.tour-tip.right::before { left: -6px; top: 38px; }
+.tour-tip.left::before { right: -6px; top: 38px; }
+.tour-tip.below::before { top: -6px; left: calc(50% - 6px); }
+.tour-tip.none::before { display: none; }
+.tt-lab { font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: #8CC3FF; margin-bottom: 4px; }
+.tt-text { font-size: 14.5px; line-height: 1.45; }
+.tt-hide { background: none; border: 0; padding: 0; margin-top: 8px; color: #B9D9FF; font-size: 12.5px; text-decoration: underline; cursor: pointer; }
+.tips-link { display: block; margin: 10px auto 0; background: none; border: 0; color: #3395FF; font-size: 13px; text-decoration: underline; cursor: pointer; }
+@media (prefers-reduced-motion: reduce) { .tour-ring { animation: none; box-shadow: 0 0 0 4px rgba(51,149,255,.35), 0 0 0 200vmax rgba(7,38,84,.14); } }

@@ -52,8 +52,8 @@ function Card({ title, src, children }) {
   );
 }
 
-function Button({ children, onClick, press, kind = 'primary', disabled }) {
-  return <button className={'obc-btn ' + kind + (press ? ' press' : '')} disabled={disabled} onClick={onClick}>{children}</button>;
+function Button({ children, onClick, press, kind = 'primary', disabled, tour }) {
+  return <button className={'obc-btn ' + kind + (press ? ' press' : '')} disabled={disabled} onClick={onClick} data-tour={tour}>{children}</button>;
 }
 
 // ---------- the cards ----------
@@ -139,7 +139,7 @@ function ConnCard({ t, auto, onDone }) {
       <div className="muted small obc-note">{t('ob_tip')}</div>
       {ph >= 3 ? <div className="obc-good"><Icon name="check" size={16} width={3} color="#0F7A45" />{t('conn_done')}</div>
         : ph >= 2 ? <div className="obc-checking"><span className="spin" />{t('conn_wait')}</div>
-          : <Button press={ph === 1} onClick={() => setGo(true)}>{t('ob_conn_btn')}</Button>}
+          : <Button press={ph === 1} onClick={() => setGo(true)} tour="ob-connect">{t('ob_conn_btn')}</Button>}
     </Card>
   );
 }
@@ -169,7 +169,7 @@ function QrCard({ t, w, d }) {
         <div className="small">{t('set_limit')}</div>
         <div className="slider-row"><input type="range" min="0" max="3000" step="100" value={w.limit} aria-label={t('set_limit')} onChange={(e) => d({ type: 'limit', value: Number(e.target.value) })} /><b>{rupees(w.limit)}</b></div>
       </div>
-      <Button onClick={() => d({ type: 'obDone' })}>{t('ob_start')}</Button>
+      <Button onClick={() => d({ type: 'obDone' })} tour="ob-start">{t('ob_start')}</Button>
     </Card>
   );
 }

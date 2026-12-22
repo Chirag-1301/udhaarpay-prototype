@@ -101,7 +101,7 @@ function Overview({ w, d, t }) {
             {w.alertDone && <div className="small" style={{ marginTop: 4 }}>{t('alert_rule', { name: t.who('sunita'), limit: rupees(w.limit) })}</div>}</div>
           <div className="btnrow wrap">
             <button className="wbtn ghost" onClick={() => d({ type: 'call', id: 'sunita' })}>{t('alert_call')}</button>
-            {w.alertDone ? <span className="good small">{t('alert_done', { amount: rupees(900) })}</span> : <button className="wbtn" onClick={() => d({ type: 'alert' })}>{t('alert_ask_btn', { amount: rupees(900) })}</button>}
+            {w.alertDone ? <span className="good small">{t('alert_done', { amount: rupees(900) })}</span> : <button className="wbtn" data-tour="alert-ask" onClick={() => d({ type: 'alert' })}>{t('alert_ask_btn', { amount: rupees(900) })}</button>}
             <button className="wbtn ghost" onClick={() => d({ type: 'moreDays', id: 'sunita' })}>{t('alert_more')}</button>
             <button className="wbtn ghost bad" onClick={() => d({ type: 'pause', id: 'sunita' })}>{t('alert_stop')}</button>
           </div>
@@ -132,7 +132,7 @@ function Overview({ w, d, t }) {
       </div>
       <div className="wpanel flush">
         <div className="row-between pad"><h3>{t('w_table_t')}</h3>
-          {w.planApproved ? <span className="good small">{t('plan_approved', { n: planItems(w, t).remind })}</span> : <button className="wlink strong" onClick={() => d({ type: 'shop', screen: 'plan' })}>{t('see_todays_plan')} →</button>}
+          {w.planApproved ? <span className="good small">{t('plan_approved', { n: planItems(w, t).remind })}</span> : <button className="wlink strong" data-tour="see-plan" onClick={() => d({ type: 'shop', screen: 'plan' })}>{t('see_todays_plan')} →</button>}
         </div>
         <CustomerTable w={w} d={d} t={t} rows={owingSorted(w)} />
       </div>
@@ -150,7 +150,7 @@ function Plan({ w, d, t }) {
         <div className="btnrow">
           {editing ? <button className="wbtn" onClick={() => setEditing(false)}>{t('edit_done')}</button> : <>
             {!w.planApproved && <button className="wbtn ghost" onClick={() => setEditing(true)}>{t('edit')}</button>}
-            {w.planApproved ? <span className="good small">{t('plan_approved', { n: remind })}</span> : <button className="wbtn" onClick={() => d({ type: 'approvePlan' })}>{t('approve_plan')}</button>}
+            {w.planApproved ? <span className="good small">{t('plan_approved', { n: remind })}</span> : <button className="wbtn" data-tour="approve-plan" onClick={() => d({ type: 'approvePlan' })}>{t('approve_plan')}</button>}
           </>}
         </div></div>
       <div className="wplan">
@@ -258,7 +258,7 @@ export default function WebApp({ w, d, t, setLang }) {
           <p className="bad">{t('appr_over', { owed: rupees(w.cust[w.request.id].owes), n: w.cust[w.request.id].pastDue, limit: rupees(w.limit) })}</p>
           <div className="btnrow">
             <button className="wbtn ghost" onClick={() => d({ type: 'decide', mode: 'yes' })}>{t('appr_yes')}</button>
-            <button className="wbtn" onClick={() => d({ type: 'decide', mode: 'part' })}>{t('appr_part')}</button>
+            <button className="wbtn" data-tour="appr-part" onClick={() => d({ type: 'decide', mode: 'part' })}>{t('appr_part')}</button>
             <button className="wbtn ghost" onClick={() => d({ type: 'decide', mode: 'no' })}>{t('appr_no')}</button>
           </div>
         </div></div>

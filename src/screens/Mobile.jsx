@@ -30,8 +30,8 @@ function Top({ p, title, sub, back, onBack, action }) {
   );
 }
 
-const Btn = ({ p, kind = 'primary', onClick, children, style }) => (
-  <button className={(p === 'ios' ? 'i-btn ' : 'a-btn ') + kind} onClick={onClick} style={style}>{children}</button>
+const Btn = ({ p, kind = 'primary', onClick, children, style, tour }) => (
+  <button className={(p === 'ios' ? 'i-btn ' : 'a-btn ') + kind} onClick={onClick} style={style} data-tour={tour}>{children}</button>
 );
 
 function Switch({ p, on, onClick, label }) {
@@ -173,7 +173,7 @@ function Customers({ p, w, d, t }) {
           {list.map((c) => <CustRow key={c.id} p={p} t={t} c={c} onClick={() => d({ type: 'shop', screen: 'customer', cust: c.id })} />)}
         </div>
       </div>
-      {!w.planApproved && T.owing.some((c) => c.due <= w.day) && <div className="foot"><Btn p={p} onClick={() => d({ type: 'shop', screen: 'plan' })}>{t('see_todays_plan')}</Btn></div>}
+      {!w.planApproved && T.owing.some((c) => c.due <= w.day) && <div className="foot"><Btn p={p} tour="see-plan" onClick={() => d({ type: 'shop', screen: 'plan' })}>{t('see_todays_plan')}</Btn></div>}
     </>
   );
 }
@@ -263,7 +263,7 @@ function Plan({ p, w, d, t }) {
           <div className="okbar"><Icon name="check" size={18} color="#0F7A45" width={3} />{t('plan_approved', { n: remind })}</div>
         ) : (
           <>
-            <Btn p={p} onClick={() => d({ type: 'approvePlan' })}>{t('approve_plan')}</Btn>
+            <Btn p={p} tour="approve-plan" onClick={() => d({ type: 'approvePlan' })}>{t('approve_plan')}</Btn>
             <div className="btnrow"><Btn p={p} kind="tonal" onClick={() => setEditing(true)}>{t('edit')}</Btn><Btn p={p} kind="tonal" onClick={() => d({ type: 'shop', screen: 'today' })}>{t('skip_today')}</Btn></div>
           </>
         )}
@@ -292,7 +292,7 @@ function Alert({ p, w, d, t }) {
         <div className="btnrow">
           <Btn p={p} kind="tonal" onClick={() => d({ type: 'call', id: 'sunita' })}>{t('alert_call')}</Btn>
           {w.alertDone ? <div className="okbar grow"><Icon name="check" size={16} color="#0F7A45" width={3} />{t('alert_done', { amount: rupees(900) })}</div>
-            : <Btn p={p} onClick={() => d({ type: 'alert' })}>{t('alert_ask_btn', { amount: rupees(900) })}</Btn>}
+            : <Btn p={p} tour="alert-ask" onClick={() => d({ type: 'alert' })}>{t('alert_ask_btn', { amount: rupees(900) })}</Btn>}
         </div>
         <div className="btnrow">
           <Btn p={p} kind="tonal" onClick={() => d({ type: 'moreDays', id: 'sunita' })}>{t('alert_more')}</Btn>
@@ -317,7 +317,7 @@ function Approval({ p, w, d, t }) {
             <p>{t('appr_body', { name: t.who(r.id) + ' (' + w.cust[r.id].tag + ')', amount: rupees(r.amount) })}</p>
             <p className="bad">{t('appr_over', { owed: rupees(w.cust[r.id].owes), n: w.cust[r.id].pastDue, limit: rupees(w.limit) })}</p>
             <Btn p={p} kind="tonal" onClick={() => d({ type: 'decide', mode: 'yes' })}>{t('appr_yes')}</Btn>
-            <Btn p={p} onClick={() => d({ type: 'decide', mode: 'part' })}>{t('appr_part')}</Btn>
+            <Btn p={p} tour="appr-part" onClick={() => d({ type: 'decide', mode: 'part' })}>{t('appr_part')}</Btn>
             <Btn p={p} kind="text" onClick={() => d({ type: 'decide', mode: 'no' })}>{t('appr_no')}</Btn>
           </div>
         </div>

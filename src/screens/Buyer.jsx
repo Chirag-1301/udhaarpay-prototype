@@ -70,7 +70,7 @@ function PromiseChat({ w, d, t, os }) {
           <b>{t('wa_when')}</b>
           <div className="wa-btns">
             {PRESETS.map((iso) => (
-              <button key={iso} className={'wa-btn' + (w.buyerDate === iso ? ' on' : '')} onClick={() => d({ type: 'pickDate', date: iso })}>{dateLabel(iso)}</button>
+              <button key={iso} className={'wa-btn' + (w.buyerDate === iso ? ' on' : '')} data-tour={iso === PRESETS[0] ? 'pick-date' : undefined} onClick={() => d({ type: 'pickDate', date: iso })}>{dateLabel(iso)}</button>
             ))}
             <button className={'wa-btn' + (custom ? ' on' : '')} onClick={() => setPicker(custom ? w.buyerDate : '2027-02-07')}>
               <Icon name="calendar" size={15} style={{ verticalAlign: '-2px', marginRight: 6 }} />{t('wa_other_date')}
@@ -139,7 +139,7 @@ function BuyerScreen({ w, d, t, os = 'ios' }) {
       <Bubble>
         {t('wa_remind', { name, amount: rupees(w.sunitaPaid ? 1840 : Math.max(s.owes, 1840)), shop, date: t.date('2027-01-31') })}
         <div className="wa-btns">
-          <button className="wa-btn solid" onClick={() => d({ type: 'upi', amount: s.owes || 1840 })}>{t('wa_pay', { amount: rupees(s.owes || 1840) })}</button>
+          <button className="wa-btn solid" data-tour="pay-full" onClick={() => d({ type: 'upi', amount: s.owes || 1840 })}>{t('wa_pay', { amount: rupees(s.owes || 1840) })}</button>
           <button className="wa-btn" onClick={() => d({ type: 'upi', amount: 900, part: true })}>{t('wa_pay_part')}</button>
           <button className="wa-btn" onClick={() => d({ type: 'moreTime' })}>{t('wa_more_time')}</button>
         </div>
@@ -155,7 +155,7 @@ function BuyerScreen({ w, d, t, os = 'ios' }) {
           <div className="ph-date">{t.dateLong(w.day)}</div>
           <div className="ph-hint">{t('home_hint')}</div>
           <div className="ph-dock">
-            <button className="ph-app" onClick={() => d({ type: 'buyer', screen: 'camera' })}><span style={{ background: '#3A3F4A' }}><Icon name="camera" color="#fff" /></span>{t('home_camera')}</button>
+            <button className="ph-app" data-tour="camera" onClick={() => d({ type: 'buyer', screen: 'camera' })}><span style={{ background: '#3A3F4A' }}><Icon name="camera" color="#fff" /></span>{t('home_camera')}</button>
             <button className="ph-app" onClick={() => d({ type: 'buyer', screen: w.reminders ? 'waReminder' : 'waPromise' })}><span style={{ background: '#1FA855' }}><Icon name="chat" color="#fff" /></span>{t('home_wa')}</button>
             <button className="ph-app" onClick={() => d({ type: 'upi', amount: s.owes || 280 })}><span style={{ background: '#3395FF' }}><Icon name="rupee" color="#fff" /></span>{t('home_upi')}</button>
           </div>
@@ -175,7 +175,7 @@ function BuyerScreen({ w, d, t, os = 'ios' }) {
           </div>
           <div className="cam-sheet">
             <div className="cam-brown">{t('cam_brown')}</div>
-            <button className="btn-wa" onClick={() => d({ type: 'buyer', screen: 'waPromise' })}>{t('cam_open')}</button>
+            <button className="btn-wa" data-tour="open-wa" onClick={() => d({ type: 'buyer', screen: 'waPromise' })}>{t('cam_open')}</button>
           </div>
         </div>
       );
@@ -300,7 +300,7 @@ function Upi({ w, d, t }) {
       </div>
       <div className="upi-foot">
         {!done ? (
-          <button className="btn-navy" onClick={() => { setPin(4); setTimeout(() => d({ type: 'pay', amount }), 350); }}>{t('upi_pay', { amount: rupees(amount) })}</button>
+          <button className="btn-navy" data-tour="upi-pay" onClick={() => { setPin(4); setTimeout(() => d({ type: 'pay', amount }), 350); }}>{t('upi_pay', { amount: rupees(amount) })}</button>
         ) : (
           <button className="btn-navy" onClick={() => d({ type: 'buyer', screen: 'waPaid' })}>{t('upi_back')}</button>
         )}
