@@ -1,4 +1,5 @@
 import React, { useEffect, useReducer, useState, useCallback } from 'react';
+import { Analytics } from '@vercel/analytics/react';
 import { LANGS, makeT } from './i18n/index.js';
 import { STEPS, SECTIONS, worldAt, reducer } from './world.js';
 import { Logo, Icon, IPhone, AndroidPhone, LitePhone, KeypadPhone, Browser } from './components/Frames.jsx';
@@ -221,6 +222,7 @@ export default function App() {
           </section>
         </main>
       )}
+      <Analytics />
     </div>
   );
 }
