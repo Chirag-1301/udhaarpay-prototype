@@ -90,16 +90,16 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline: 3px s
 /* ---------- frames ---------- */
 .frame { position: relative; flex: none; }
 .frame .screen { position: relative; overflow: hidden; display: flex; flex-direction: column; transform: translateZ(0); }
-.iphone { width: 360px; height: 740px; border-radius: 54px; background: #11151C; padding: 10px; box-shadow: 0 18px 40px rgba(7,38,84,.18); }
-.iphone .screen { width: 100%; height: 100%; border-radius: 44px; }
+.frame.iphone { width: 360px; height: 740px; border-radius: 54px; background: #11151C; padding: 10px; box-shadow: 0 18px 40px rgba(7,38,84,.18); }
+.frame.iphone .screen { width: 100%; height: 100%; border-radius: 44px; }
 .island { position: absolute; top: 10px; left: 50%; transform: translateX(-50%); width: 100px; height: 29px; border-radius: 15px; background: #000; z-index: 20; }
-.android { width: 360px; height: 740px; border-radius: 40px; background: #1B1D22; padding: 9px; box-shadow: 0 18px 40px rgba(7,38,84,.18); }
-.android .screen { width: 100%; height: 100%; border-radius: 32px; }
+.frame.android { width: 360px; height: 740px; border-radius: 40px; background: #1B1D22; padding: 9px; box-shadow: 0 18px 40px rgba(7,38,84,.18); }
+.frame.android .screen { width: 100%; height: 100%; border-radius: 32px; }
 .punch { position: absolute; top: 12px; left: 50%; transform: translateX(-50%); width: 13px; height: 13px; border-radius: 7px; background: #000; z-index: 20; }
 .gesture { position: absolute; bottom: 7px; left: 50%; transform: translateX(-50%); width: 108px; height: 4px; border-radius: 2px; background: #201A17; z-index: 20; }
-.lite { width: 350px; height: 730px; border-radius: 30px; background: #26282D; padding: 18px 12px 30px; box-shadow: 0 18px 40px rgba(7,38,84,.18); }
-.lite .screen { width: 100%; height: 100%; border-radius: 6px; background: #FFFDF8; }
-.keypad { width: 250px; margin-top: 30px; background: #22262D; border-radius: 40px 40px 34px 34px; padding: 22px 16px; box-shadow: 0 18px 40px rgba(7,38,84,.2); }
+.frame.lite { width: 350px; height: 730px; border-radius: 30px; background: #26282D; padding: 18px 12px 30px; box-shadow: 0 18px 40px rgba(7,38,84,.18); }
+.frame.lite .screen { width: 100%; height: 100%; border-radius: 6px; background: #FFFDF8; }
+.frame.keypad { width: 250px; margin-top: 30px; background: #22262D; border-radius: 40px 40px 34px 34px; padding: 22px 16px; box-shadow: 0 18px 40px rgba(7,38,84,.2); }
 .earpiece { width: 54px; height: 6px; border-radius: 3px; background: #11141A; margin: 0 auto 14px; }
 .lcd { background: #EEF2E6; border-radius: 8px; padding: 10px; height: 250px; display: flex; flex-direction: column; color: #1B2A1B; }
 .lcd-body { flex: 1; overflow: hidden; }
@@ -459,7 +459,7 @@ i.lg { display: inline-block; width: 9px; height: 9px; border-radius: 2px; margi
 .dp-bar button { border: 0; background: none; color: var(--acc); font-size: 16px; padding: 5px 8px; border-radius: 8px; font-family: inherit; }
 .dp-bar button.strong { font-weight: 700; }
 .dp-month { display: flex; align-items: center; justify-content: space-between; padding: 6px 6px 8px; }
-.ios .dp-month b { font-size: 16.5px; } .ios .dp-chev { color: var(--acc); }
+.dp-scrim.ios .dp-month b { font-size: 16.5px; } .dp-scrim.ios .dp-chev { color: var(--acc); }
 .dp-arrows { display: flex; gap: 4px; }
 .dp-arrows button { border: 0; background: none; color: var(--acc); font-size: 26px; line-height: 1; width: 34px; height: 32px; border-radius: 16px; }
 .dp-arrows button:disabled { color: #C7C7CC; }
@@ -467,22 +467,22 @@ i.lg { display: inline-block; width: 9px; height: 9px; border-radius: 2px; margi
 .dp-wd { font-size: 11.5px; font-weight: 600; color: #8E8E93; padding: 4px 0 6px; text-transform: uppercase; overflow: hidden; white-space: nowrap; }
 .dp-day { border: 0; background: none; font: inherit; font-size: 17px; height: 38px; width: 38px; margin: 0 auto; border-radius: 50%; color: #111; padding: 0; }
 .dp-day.off { color: #C7C7CC; }
-.ios .dp-day.today { color: var(--acc); font-weight: 600; }
-.ios .dp-day.sel { background: color-mix(in srgb, var(--acc) 15%, white); color: var(--acc); font-weight: 700; }
-.ios .dp-day.sel.today { background: var(--acc); color: #fff; }
+.dp-scrim.ios .dp-day.today { color: var(--acc); font-weight: 600; }
+.dp-scrim.ios .dp-day.sel { background: color-mix(in srgb, var(--acc) 15%, white); color: var(--acc); font-weight: 700; }
+.dp-scrim.ios .dp-day.sel.today { background: var(--acc); color: #fff; }
 .dp-dialog { width: 100%; max-width: 330px; background: #F3EDF7; border-radius: 28px; padding: 18px 12px 8px; animation: zoom .2s ease-out; color: #1D1B20; font-family: var(--font-a); }
 @keyframes zoom { from { opacity: 0; transform: scale(.9); } }
 .dp-sup { font-size: 13px; color: #49454F; padding: 0 12px; }
 .dp-head { font-size: 30px; padding: 22px 12px 10px; display: flex; justify-content: space-between; align-items: center; }
 .dp-pen { font-size: 20px; color: #49454F; }
 .dp-rule { height: 1px; background: #CAC4D0; margin: 0 -12px 6px; }
-.android .dp-month b { font-size: 14px; font-weight: 500; color: #49454F; }
-.android .dp-chev { font-size: 11px; }
-.android .dp-arrows button { color: #49454F; }
-.android .dp-wd { font-size: 14px; color: #1D1B20; font-weight: 400; text-transform: none; }
-.android .dp-day { font-size: 14px; width: 38px; height: 38px; }
-.android .dp-day.today { box-shadow: inset 0 0 0 1px var(--acc); color: var(--acc); }
-.android .dp-day.sel { background: var(--acc); color: #fff; box-shadow: none; }
+.dp-scrim.android .dp-month b { font-size: 14px; font-weight: 500; color: #49454F; }
+.dp-scrim.android .dp-chev { font-size: 11px; }
+.dp-scrim.android .dp-arrows button { color: #49454F; }
+.dp-scrim.android .dp-wd { font-size: 14px; color: #1D1B20; font-weight: 400; text-transform: none; }
+.dp-scrim.android .dp-day { font-size: 14px; width: 38px; height: 38px; }
+.dp-scrim.android .dp-day.today { box-shadow: inset 0 0 0 1px var(--acc); color: var(--acc); }
+.dp-scrim.android .dp-day.sel { background: var(--acc); color: #fff; box-shadow: none; }
 .dp-actions { display: flex; justify-content: flex-end; gap: 4px; padding: 6px 4px 2px; }
 .dp-actions button { border: 0; background: none; color: var(--acc); font-weight: 500; font-size: 14px; padding: 10px 14px; border-radius: 20px; font-family: inherit; }
 
