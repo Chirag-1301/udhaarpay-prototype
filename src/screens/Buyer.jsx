@@ -68,9 +68,9 @@ function PromiseChat({ w, d, t, os }) {
       {ph >= 7 && (
         <Bubble pop={!recorded}>
           <b>{t('wa_when')}</b>
-          <div className="wa-btns">
+          <div className="wa-btns" data-tour="date-choices">
             {PRESETS.map((iso) => (
-              <button key={iso} className={'wa-btn' + (w.buyerDate === iso ? ' on' : '')} data-tour={iso === PRESETS[0] ? 'pick-date' : undefined} onClick={() => d({ type: 'pickDate', date: iso })}>{dateLabel(iso)}</button>
+              <button key={iso} className={'wa-btn' + (w.buyerDate === iso ? ' on' : '')} onClick={() => d({ type: 'pickDate', date: iso })}>{dateLabel(iso)}</button>
             ))}
             <button className={'wa-btn' + (custom ? ' on' : '')} onClick={() => setPicker(custom ? w.buyerDate : '2027-02-07')}>
               <Icon name="calendar" size={15} style={{ verticalAlign: '-2px', marginRight: 6 }} />{t('wa_other_date')}
@@ -138,8 +138,8 @@ function BuyerScreen({ w, d, t, os = 'ios' }) {
       <Chip>{t.date(MONTH_END)} · 7:00 pm</Chip>
       <Bubble>
         {t('wa_remind', { name, amount: rupees(w.sunitaPaid ? 1840 : Math.max(s.owes, 1840)), shop, date: t.date('2027-01-31') })}
-        <div className="wa-btns">
-          <button className="wa-btn solid" data-tour="pay-full" onClick={() => d({ type: 'upi', amount: s.owes || 1840 })}>{t('wa_pay', { amount: rupees(s.owes || 1840) })}</button>
+        <div className="wa-btns" data-tour="reminder-choices">
+          <button className="wa-btn solid" onClick={() => d({ type: 'upi', amount: s.owes || 1840 })}>{t('wa_pay', { amount: rupees(s.owes || 1840) })}</button>
           <button className="wa-btn" onClick={() => d({ type: 'upi', amount: 900, part: true })}>{t('wa_pay_part')}</button>
           <button className="wa-btn" onClick={() => d({ type: 'moreTime' })}>{t('wa_more_time')}</button>
         </div>

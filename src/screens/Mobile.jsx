@@ -263,8 +263,10 @@ function Plan({ p, w, d, t }) {
           <div className="okbar"><Icon name="check" size={18} color="#0F7A45" width={3} />{t('plan_approved', { n: remind })}</div>
         ) : (
           <>
-            <Btn p={p} tour="approve-plan" onClick={() => d({ type: 'approvePlan' })}>{t('approve_plan')}</Btn>
-            <div className="btnrow"><Btn p={p} kind="tonal" onClick={() => setEditing(true)}>{t('edit')}</Btn><Btn p={p} kind="tonal" onClick={() => d({ type: 'shop', screen: 'today' })}>{t('skip_today')}</Btn></div>
+            <div className="tgrp" data-tour="plan-choices">
+              <Btn p={p} tour="approve-plan" onClick={() => d({ type: 'approvePlan' })}>{t('approve_plan')}</Btn>
+              <div className="btnrow"><Btn p={p} kind="tonal" onClick={() => setEditing(true)}>{t('edit')}</Btn><Btn p={p} kind="tonal" onClick={() => d({ type: 'shop', screen: 'today' })}>{t('skip_today')}</Btn></div>
+            </div>
           </>
         )}
         {!editing && <div className="muted small center">{w.autoSend ? t('set_auto_on') : t('autosend_off')}</div>}
@@ -288,7 +290,7 @@ function Alert({ p, w, d, t }) {
         </div>
         {w.alertDone && <div className="rulebar">{t('alert_rule', { name: t.who('sunita'), limit: rupees(w.limit) })}</div>}
       </div>
-      <div className="foot">
+      <div className="foot" data-tour="alert-choices">
         <div className="btnrow">
           <Btn p={p} kind="tonal" onClick={() => d({ type: 'call', id: 'sunita' })}>{t('alert_call')}</Btn>
           {w.alertDone ? <div className="okbar grow"><Icon name="check" size={16} color="#0F7A45" width={3} />{t('alert_done', { amount: rupees(900) })}</div>
@@ -316,9 +318,11 @@ function Approval({ p, w, d, t }) {
             <h3>{t('appr_title')}</h3>
             <p>{t('appr_body', { name: t.who(r.id) + ' (' + w.cust[r.id].tag + ')', amount: rupees(r.amount) })}</p>
             <p className="bad">{t('appr_over', { owed: rupees(w.cust[r.id].owes), n: w.cust[r.id].pastDue, limit: rupees(w.limit) })}</p>
-            <Btn p={p} kind="tonal" onClick={() => d({ type: 'decide', mode: 'yes' })}>{t('appr_yes')}</Btn>
-            <Btn p={p} tour="appr-part" onClick={() => d({ type: 'decide', mode: 'part' })}>{t('appr_part')}</Btn>
-            <Btn p={p} kind="text" onClick={() => d({ type: 'decide', mode: 'no' })}>{t('appr_no')}</Btn>
+            <div className="tgrp" data-tour="appr-choices">
+              <Btn p={p} kind="tonal" onClick={() => d({ type: 'decide', mode: 'yes' })}>{t('appr_yes')}</Btn>
+              <Btn p={p} tour="appr-part" onClick={() => d({ type: 'decide', mode: 'part' })}>{t('appr_part')}</Btn>
+              <Btn p={p} kind="text" onClick={() => d({ type: 'decide', mode: 'no' })}>{t('appr_no')}</Btn>
+            </div>
           </div>
         </div>
       )}

@@ -144,9 +144,11 @@ export default function LiteApp({ w, d, t, setLang }) {
               <div className="l-q">{t('lite_request', { name: t.who(r.id), amount: rupees(r.amount) })}</div>
               <div className="l-late">{t('appr_over', { owed: rupees(w.cust[r.id].owes), n: w.cust[r.id].pastDue, limit: rupees(w.limit) })}</div>
             </div>
-            <button className="l-yes" data-tour="appr-part" onClick={() => d({ type: 'decide', mode: 'part' })}><Icon name="check" size={30} color="#fff" width={3} />{t('lite_part', { amount: rupees(900) })}</button>
-            <button className="l-no" onClick={() => d({ type: 'decide', mode: 'yes' })}>{t('lite_allow')}</button>
-            <button className="l-no" onClick={() => d({ type: 'decide', mode: 'no' })}>{t('lite_deny')}</button>
+            <div className="tgrp lite" data-tour="appr-choices">
+              <button className="l-yes" data-tour="appr-part" onClick={() => d({ type: 'decide', mode: 'part' })}><Icon name="check" size={30} color="#fff" width={3} />{t('lite_part', { amount: rupees(900) })}</button>
+              <button className="l-no" onClick={() => d({ type: 'decide', mode: 'yes' })}>{t('lite_allow')}</button>
+              <button className="l-no" onClick={() => d({ type: 'decide', mode: 'no' })}>{t('lite_deny')}</button>
+            </div>
           </>
         );
         break;

@@ -1,4 +1,4 @@
-import React, { useEffect, useReducer, useState, useCallback } from 'react';
+import React, { useEffect, useReducer, useState, useCallback, useRef } from 'react';
 import { Analytics } from '@vercel/analytics/react';
 import { LANGS, makeT } from './i18n/index.js';
 import { STEPS, SECTIONS, worldAt, reducer } from './world.js';
@@ -10,6 +10,7 @@ import LiteApp from './screens/Lite.jsx';
 import WebApp from './screens/Web.jsx';
 import { ComingSoonSteps } from './screens/Shared.jsx';
 import Tour, { TOUR } from './components/Tour.jsx';
+import Handoff from './components/Handoff.jsx';
 
 const tEn = makeT('en');
 
@@ -35,6 +36,8 @@ export default function App() {
   const [sound, setSound] = useState(true);
   const [step, setStep] = useState(0);
   const [tour, setTour] = useState(true); // guided tips: highlight what to click, blur the rest
+  const [handoff, setHandoff] = useState(false); // scene that moves the story from Ramesh's phone to Sunita's
+  const prevStep = useRef(0);
   const [w, d] = useReducer(reducer, null, () => worldAt(0));
 
   const ts = makeT(siteLang);
@@ -73,6 +76,13 @@ export default function App() {
     return () => clearTimeout(tm);
   }, [w.toast]);
 
+  // entering the buyer flow from setup: show the counter scene so it's clear why the story moves to Sunita's phone
+  useEffect(() => {
+    if (prevStep.current < 2 && step === 2 && !explore) setHandoff(true);
+    if (step !== 2) setHandoff(false);
+    prevStep.current = step;
+  }, [step]); // eslint-disable-line react-hooks/exhaustive-deps
+
   useEffect(() => { document.documentElement.lang = siteLang; }, [siteLang]);
   // load voices early so the soundbox can speak on the first announcement
   useEffect(() => { try { window.speechSynthesis && window.speechSynthesis.getVoices(); } catch { /* no speech */ } }, []);
@@ -82,7 +92,7 @@ export default function App() {
   const firstOf = (s) => STEPS.findIndex((x) => x.sec === s);
   const isWeb = device === 'web';
   const last = step === STEPS.length - 1;
-  const touring = tour && !explore;
+  const touring = tour && !explore && !handoff;
 
   // buyer device
   const smart = w.buyerDevice === 'smart';
@@ -249,7 +259,8 @@ export default function App() {
           </section>
         </main>
       )}
-      {touring && <Tour step={step} cfg={TOUR[step]} ts={ts} onAdvance={tourAdvance} onHide={() => setTour(false)} />}
+      {touring && <Tour step={step} cfg={TOUR[step]} w={w} ts={ts} onAdvance={tourAdvance} onHide={() => setTour(false)} />}
+      {handoff && <Handoff ts={ts} onDone={() => setHandoff(false)} />}
       <Analytics />
     </div>
   );

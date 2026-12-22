@@ -99,7 +99,7 @@ function Overview({ w, d, t }) {
         <div className="wbanner bad"><Icon name="warn" size={20} color="#B3261E" />
           <div className="grow"><b>{t('needs_attention')}: {t.who('sunita')} · {w.cust.sunita.tag}</b> · {t('alert_late', { amount: rupees(w.cust.sunita.owes), n: w.cust.sunita.pastDue })}<div className="small">{t('alert_body')} <b>{t('alert_suggest')}:</b> {t('alert_sugg_v', { amount: rupees(900) })}</div>
             {w.alertDone && <div className="small" style={{ marginTop: 4 }}>{t('alert_rule', { name: t.who('sunita'), limit: rupees(w.limit) })}</div>}</div>
-          <div className="btnrow wrap">
+          <div className="btnrow wrap" data-tour="alert-choices">
             <button className="wbtn ghost" onClick={() => d({ type: 'call', id: 'sunita' })}>{t('alert_call')}</button>
             {w.alertDone ? <span className="good small">{t('alert_done', { amount: rupees(900) })}</span> : <button className="wbtn" data-tour="alert-ask" onClick={() => d({ type: 'alert' })}>{t('alert_ask_btn', { amount: rupees(900) })}</button>}
             <button className="wbtn ghost" onClick={() => d({ type: 'moreDays', id: 'sunita' })}>{t('alert_more')}</button>
@@ -147,7 +147,7 @@ function Plan({ w, d, t }) {
   return (
     <div className="wpanel">
       <div className="row-between"><h3>{t('ai_plan')} · {t('plan_sub', { date: t.date(w.day), n: items.length })} · {t('pc_remind', { n: remind })} · {t('pc_wait', { n: wait })}</h3>
-        <div className="btnrow">
+        <div className="btnrow" data-tour="plan-choices">
           {editing ? <button className="wbtn" onClick={() => setEditing(false)}>{t('edit_done')}</button> : <>
             {!w.planApproved && <button className="wbtn ghost" onClick={() => setEditing(true)}>{t('edit')}</button>}
             {w.planApproved ? <span className="good small">{t('plan_approved', { n: remind })}</span> : <button className="wbtn" data-tour="approve-plan" onClick={() => d({ type: 'approvePlan' })}>{t('approve_plan')}</button>}
@@ -256,7 +256,7 @@ export default function WebApp({ w, d, t, setLang }) {
           <h3>{t('appr_title')}</h3>
           <p>{t('appr_body', { name: t.who(w.request.id) + ' (' + w.cust[w.request.id].tag + ')', amount: rupees(w.request.amount) })}</p>
           <p className="bad">{t('appr_over', { owed: rupees(w.cust[w.request.id].owes), n: w.cust[w.request.id].pastDue, limit: rupees(w.limit) })}</p>
-          <div className="btnrow">
+          <div className="btnrow" data-tour="appr-choices">
             <button className="wbtn ghost" onClick={() => d({ type: 'decide', mode: 'yes' })}>{t('appr_yes')}</button>
             <button className="wbtn" data-tour="appr-part" onClick={() => d({ type: 'decide', mode: 'part' })}>{t('appr_part')}</button>
             <button className="wbtn ghost" onClick={() => d({ type: 'decide', mode: 'no' })}>{t('appr_no')}</button>

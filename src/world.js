@@ -286,9 +286,9 @@ export function reducer(state, a) {
     }
     case 'planEdit': w.planEdits = { ...w.planEdits, [a.id]: { ...(w.planEdits[a.id] || {}), ...a.edit } }; w.planApproved = false; break;
     case 'remind': toast(w, 'reminder_sent', { name: a.id }); w.reminders += a.id === 'sunita' ? 1 : 0; break;
-    case 'pause': w.cust[a.id].paused = !w.cust[a.id].paused; toast(w, w.cust[a.id].paused ? 'stopped_for' : 'resumed_for', { name: a.id }); break;
-    case 'call': toast(w, 'calling', { name: a.id }); break;
-    case 'moreDays': {
+    case 'pause': w.alertActed = true; w.cust[a.id].paused = !w.cust[a.id].paused; toast(w, w.cust[a.id].paused ? 'stopped_for' : 'resumed_for', { name: a.id }); break;
+    case 'call': w.alertActed = true; toast(w, 'calling', { name: a.id }); break;
+    case 'moreDays': w.alertActed = true; {
       const c = w.cust[a.id]; c.due = addDays(w.day, 7); toast(w, 'more_days_done', { name: a.id, date: c.due }); break;
     }
     case 'cash': {
@@ -319,9 +319,9 @@ export function reducer(state, a) {
       break;
     }
     case 'fixReply': if (w.fix) { w.fix.status = a.ok ? 'ok' : 'disputed'; toast(w, a.ok ? 'fix_okd' : 'fix_badd', { name: w.fix.id }); } break;
-    case 'alert': w.alertDone = true; toast(w, 'alert_done', { amount: '₹900' }); break;
-    case 'request': w.request = { id: 'sunita', amount: 250 }; w.shop = 'approval'; w.buyer = 'waAskMore'; w.requestDone = null; announce(w, 'chime'); break;
-    case 'decide': {
+    case 'alert': w.alertActed = true; w.alertDone = true; toast(w, 'alert_done', { amount: '₹900' }); break;
+    case 'request': w.alertActed = true; w.request = { id: 'sunita', amount: 250 }; w.shop = 'approval'; w.buyer = 'waAskMore'; w.requestDone = null; announce(w, 'chime'); break;
+    case 'decide': w.decided = true; {
       const r = w.request || { id: 'sunita', amount: 250 };
       if (a.mode === 'yes') { addCredit(w, r.id, r.amount, { time: '18:46' }); w.requestDone = 'yes'; toast(w, 'appr_done_yes', { name: r.id }); }
       else if (a.mode === 'part') { w.requestDone = 'part'; toast(w, 'appr_done_part', { name: r.id, amount: '₹900' }); }
