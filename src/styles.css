@@ -684,11 +684,11 @@ button.obc-field { text-align: left; font: inherit; color: inherit; background: 
 /* ---------- handoff scene: Ramesh's counter, then Sunita's phone ---------- */
 .ho { position: fixed; inset: 0; z-index: 1000; }
 .ho-scene { position: absolute; inset: 0; background: #E4EFEA; overflow: hidden; opacity: .01; will-change: opacity; contain: strict; }
-.ho-stage { position: absolute; left: 50%; top: 50%; width: max(100vw, 177.78vh); height: max(56.25vw, 100vh); transform: translate(-50%, -50%); }
+.ho-stage { position: absolute; }
 .ho-cam { position: absolute; inset: 0; transform-origin: 0 0; will-change: transform; }
 .ho-layer { position: absolute; inset: 0; }
 .ho-layer.moves { will-change: transform; }
-.ho-layer svg { width: 100%; height: 100%; display: block; }
+.ho-layer svg { width: 100%; height: 100%; display: block; overflow: visible; }
 .ho-price { position: absolute; transform: translate(-50%, -50%); background: #072654; color: #fff; font-weight: 800; font-size: clamp(18px, 2.1vw, 30px); padding: .3em .75em; border-radius: 999px; box-shadow: 0 8px 20px rgba(7,38,84,.25); opacity: 0; will-change: transform, opacity; }
 .ho-label { position: absolute; transform: translate(-50%, 0); background: #fff; color: #072654; font-weight: 700; font-size: clamp(13px, 1.2vw, 18px); padding: .35em .85em; border-radius: 999px; box-shadow: 0 4px 14px rgba(7,38,84,.18); white-space: nowrap; opacity: 0; will-change: transform, opacity; }
 .ho-label.sunita { color: #12706C; }

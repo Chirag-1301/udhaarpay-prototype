@@ -35,11 +35,12 @@ function Wall({ shop }) {
           <stop offset="0" stopColor="#FFE7A3" stopOpacity=".85" /><stop offset="1" stopColor="#FFE7A3" stopOpacity="0" />
         </radialGradient>
       </defs>
-      <rect width={VB.w} height={VB.h} fill="#E4EFEA" />
-      <rect x="0" y="0" width="520" height="780" fill="url(#ho-sky)" />
-      <path d="M0 640 h60 v-90 h70 v60 h50 v-120 h80 v100 h60 v-70 h90 v90 h110 v-40 v170 H0 Z" fill="#26304A" opacity=".85" />
-      <rect x="500" y="0" width="40" height="780" fill="#C3D3CC" />
-      <rect x="0" y="780" width={VB.w} height="120" fill="#D8CCB2" />
+      <rect x="-1600" y="-900" width="4800" height="2700" fill="#E4EFEA" />
+      <rect x="-1600" y="-900" width="2120" height="900" fill="#24356A" />
+      <rect x="-1600" y="0" width="2120" height="780" fill="url(#ho-sky)" />
+      <path d="M-1600 640 H0 h60 v-90 h70 v60 h50 v-120 h80 v100 h60 v-70 h90 v90 h110 v-40 v170 H-1600 Z" fill="#26304A" opacity=".85" />
+      <rect x="500" y="-900" width="40" height="1680" fill="#C3D3CC" />
+      <rect x="-1600" y="780" width="4800" height="1200" fill="#D8CCB2" />
       <rect x="640" y="36" width="440" height="72" rx="12" fill="#072654" />
       <text x="860" y="83" textAnchor="middle" fontSize="34" fontWeight="700" fill="#fff" fontFamily="Inter, sans-serif">{shop}</text>
       {[180, 310, 440].map((y, r) => (
@@ -87,9 +88,9 @@ function Ramesh() {
 function Counter() {
   return (
     <svg viewBox={`0 0 ${VB.w} ${VB.h}`} preserveAspectRatio="none">
-      <rect x="605" y="572" width="995" height="262" fill="#A8714A" />
+      <rect x="605" y="572" width="2600" height="262" fill="#A8714A" />
       {[640, 900, 1160, 1420].map((x) => <rect key={x} x={x} y="600" width="220" height="200" rx="8" fill="none" stroke="#C38D63" strokeWidth="4" />)}
-      <rect x="590" y="548" width="1010" height="28" rx="6" fill="#7A4B2C" />
+      <rect x="590" y="548" width="2600" height="28" rx="6" fill="#7A4B2C" />
     </svg>
   );
 }
@@ -206,10 +207,14 @@ export default function Handoff({ ts, onDone }) {
   const pct = (x, y) => ({ left: (x / VB.w) * 100 + '%', top: (y / VB.h) * 100 + '%' });
   const origin = (x, y) => ({ transformOrigin: (x / VB.w) * 100 + '% ' + (y / VB.h) * 100 + '%' });
   const { a, b, web } = rects.current;
+  // fit the part of the scene that matters (Sunita to Ramesh) into the window, and fill the rest of the window
+  const vw = window.innerWidth; const vh = window.innerHeight;
+  const k = Math.max(vw / VB.w, Math.min(vh / VB.h, vw / 1080));
+  const stageStyle = { width: VB.w * k, height: VB.h * k, left: vw / 2 - 840 * k, top: vh / 2 - (VB.h / 2) * k };
   return (
     <div className="ho" ref={root} role="dialog" aria-label={ts('ho_cap1')}>
       <div className="ho-scene" ref={scene}>
-        <div className="ho-stage" ref={stage}>
+        <div className="ho-stage" ref={stage} style={stageStyle}>
           <div className="ho-cam" ref={cam}>
             <div className="ho-layer"><Wall shop={ts('shop')} /></div>
             <div className="ho-layer"><Ramesh /></div>
