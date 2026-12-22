@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Icon, Avatar, Logo } from '../components/Frames.jsx';
 import DatePicker from '../components/DatePicker.jsx';
 import usePhases from '../components/usePhases.js';
@@ -84,7 +84,41 @@ function PromiseChat({ w, d, t, os }) {
 
 const Chip = ({ children }) => <div className="wa-chip">{children}</div>;
 
+// The buyer's smartphone: the current screen, plus a notification banner when a receipt arrives.
 export function BuyerSmart({ w, d, t, os = 'ios' }) {
+  return (
+    <>
+      <BuyerScreen w={w} d={d} t={t} os={os} />
+      <ReceiptBanner w={w} d={d} t={t} os={os} />
+    </>
+  );
+}
+
+// "Bill paid" receipt from the shop on WhatsApp, shown as the phone's own notification.
+function ReceiptBanner({ w, d, t, os }) {
+  const n = w.buyerNote;
+  const key = n ? n.key : null;
+  useEffect(() => {
+    if (!key) return undefined;
+    const id = setTimeout(() => d({ type: 'clearNote', key }), 7000);
+    return () => clearTimeout(id);
+  }, [key]); // eslint-disable-line react-hooks/exhaustive-deps
+  if (!n || n.id !== 'sunita') return null;
+  const lp = w.lastPaid || { amount: 0, total: 0 };
+  const body = t(n.kind === 'cash' ? 'wa_cash' : 'wa_paid', { amount: rupees(lp.amount), shop: t('shop'), total: rupees(lp.total) });
+  return (
+    <button key={n.key} className={'notif ' + os} onClick={() => d({ type: 'openNote', kind: n.kind })}>
+      <span className="notif-ic"><Icon name="chat" size={16} color="#fff" width={2.4} /></span>
+      <span className="notif-txt">
+        <span className="notif-top"><span>WhatsApp</span><span>{t('notif_now')}</span></span>
+        <b>{t('shop')}</b>
+        <span className="notif-body">{body}</span>
+      </span>
+    </button>
+  );
+}
+
+function BuyerScreen({ w, d, t, os = 'ios' }) {
   const s = w.cust.sunita;
   const shop = t('shop');
   const due = t.date(s.due);
@@ -149,13 +183,24 @@ export function BuyerSmart({ w, d, t, os = 'ios' }) {
           <Bubble>{t('wa_new_date', { date: t.date(s.due) })}</Bubble>
         </WaShell>
       );
-    case 'waPaid':
+    case 'waPaid': {
+      const lp = w.lastPaid && w.lastPaid.id === 'sunita' && w.lastPaid.kind === 'upi' ? w.lastPaid : { amount: 1840, total: s.owes };
       return (
         <WaShell t={t} os={os} title={shop} sub={t('wa_biz')}>
           {reminder}
-          <Bubble><b>{t('wa_paid', { amount: rupees(1840), shop, total: owes })}</b></Bubble>
+          <Bubble pop><b>{t('wa_paid', { amount: rupees(lp.amount), shop, total: rupees(lp.total) })}</b></Bubble>
         </WaShell>
       );
+    }
+    case 'waCash': {
+      const lp = w.lastPaid && w.lastPaid.id === 'sunita' ? w.lastPaid : { amount: 0, total: s.owes };
+      return (
+        <WaShell t={t} os={os} title={shop} sub={t('wa_biz')}>
+          <Chip>{t.date(w.day)}</Chip>
+          <Bubble pop><b>{t('wa_cash', { amount: rupees(lp.amount), shop, total: rupees(lp.total) })}</b></Bubble>
+        </WaShell>
+      );
+    }
     case 'waReminder2':
       return (
         <WaShell t={t} os={os} title={shop} sub={t('wa_biz')}>
@@ -259,11 +304,14 @@ export function BuyerKeypad({ w, d, t }) {
     );
     left = t('ussd_send'); right = t('ussd_cancel');
     onLeft = () => d({ type: 'payRaju' }); onRight = () => d({ type: 'buyer', screen: 'smsEntry' });
-  } else if (w.buyer === 'smsPaid') {
+  } else if (w.buyer === 'smsPaid' || w.buyer === 'smsCash') {
+    // the receipt after a UPI (*99#) or cash settlement
+    const lp = w.lastPaid && w.lastPaid.id === 'raju' ? w.lastPaid : { amount: 150, total: r.owes };
+    const cash = w.buyer === 'smsCash';
     body = (
       <>
-        <div className="lcd-head"><span>{t('sms_inbox')} · UDHRPY</span><span>10:12</span></div>
-        <div className="lcd-text">{t('sms_paid', { shop, amount: rupees(150), total: rupees(r.owes) })}</div>
+        <div className="lcd-head"><span>{t('sms_inbox')} · UDHRPY</span><span>{cash ? '10:20' : '10:12'}</span></div>
+        <div className="lcd-text flash" key={w.buyer}>{t(cash ? 'sms_cash' : 'sms_paid', { shop, amount: rupees(lp.amount), total: rupees(lp.total) })}</div>
       </>
     );
     right = t('sms_back'); onRight = () => d({ type: 'buyer', screen: 'smsEntry' });

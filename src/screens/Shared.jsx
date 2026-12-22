@@ -31,7 +31,7 @@ export function owingSorted(w) {
 }
 
 export function historyLine(t, h) {
-  const what = h.kind === 'paid' ? t('h_paid') : h.kind === 'sms' ? t('h_credit_sms') : t('h_credit');
+  const what = h.kind === 'paid' ? t('h_paid') : h.kind === 'cash' ? t('h_cash') : h.kind === 'sms' ? t('h_credit_sms') : t('h_credit');
   return t.date(h.date) + ' · ' + what;
 }
 

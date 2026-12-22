@@ -168,12 +168,12 @@ function CustomerPage({ w, d, t }) {
         <div className="muted small" style={{ marginTop: 12 }}>{t('owes_you')}</div><div className="big-amt">{rupees(c.owes)}</div>
         {w.learned && c.id === 'sunita' && <div className="learned"><Icon name="spark" size={16} color="#0F7A45" />{t('learned', { name: t.who('sunita') })}</div>}
         <div className="small muted" style={{ marginTop: 10 }}>{t('history')}</div>
-        {c.history.slice(0, 4).map((h, i) => <div key={i} className="hist"><span className={'dot ' + (h.kind === 'paid' ? 'g' : '')} /><span className="grow">{historyLine(t, h)}</span><span>{h.amount > 0 ? '+' : '−'}{rupees(Math.abs(h.amount))}</span></div>)}
-        <div className="btnrow wrap" style={{ marginTop: 12 }}>
+        {c.history.slice(0, 4).map((h, i) => <div key={i} className="hist"><span className={'dot ' + (h.amount < 0 ? 'g' : '')} /><span className="grow">{historyLine(t, h)}</span><span>{h.amount > 0 ? '+' : '−'}{rupees(Math.abs(h.amount))}</span></div>)}
+        {c.owes <= 0 ? <div className="good small" style={{ marginTop: 12 }}>✓ {t('paid_up')}</div> : <div className="btnrow wrap" style={{ marginTop: 12 }}>
           <button className="wbtn" onClick={() => d({ type: 'remind', id: c.id })}>{t('send_reminder')}</button>
           <button className="wbtn ghost" onClick={() => d({ type: 'cash', id: c.id })}>{t('record_cash')}</button>
           <button className="wbtn ghost bad" onClick={() => d({ type: 'pause', id: c.id })}>{c.paused ? t('resume_rem') : t('stop_rem')}</button>
-        </div>
+        </div>}
       </div>
     </div>
   );

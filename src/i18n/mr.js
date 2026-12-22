@@ -198,4 +198,10 @@ export default {
   otp_label: '6 अंकी कोड',
   acct_label: 'खाते क्रमांक',
   ifsc_label: 'IFSC',
+  // payment receipts
+  wa_cash: 'रोख पेमेंट मिळाले: {amount}. {shop} मधील तुमची बाकी आता {total} आहे. धन्यवाद!',
+  sms_cash: '{shop}: {amount} रोख मिळाले. एकूण बाकी {total}. धन्यवाद.',
+  cash_receipt: 'रोख नोंदवले. {name} ला पावती पाठवली.',
+  notif_now: 'आत्ता',
+  h_cash: 'रोख भरले',
 };

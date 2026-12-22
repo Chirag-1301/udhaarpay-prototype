@@ -198,4 +198,10 @@ export default {
   otp_label: '6 అంకెల కోడ్',
   acct_label: 'ఖాతా నంబర్',
   ifsc_label: 'IFSC',
+  // payment receipts
+  wa_cash: 'నగదు చెల్లింపు అందింది: {amount}. {shop} లో మీ బాకీ ఇప్పుడు {total}. ధన్యవాదాలు!',
+  sms_cash: '{shop}: {amount} నగదు అందింది. మొత్తం బాకీ {total}. ధన్యవాదాలు.',
+  cash_receipt: 'నగదు సేవ్ అయింది. {name} కి రసీదు పంపాం.',
+  notif_now: 'ఇప్పుడు',
+  h_cash: 'నగదుగా చెల్లించారు',
 };

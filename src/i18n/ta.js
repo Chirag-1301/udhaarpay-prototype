@@ -198,4 +198,10 @@ export default {
   otp_label: '6 இலக்கக் குறியீடு',
   acct_label: 'கணக்கு எண்',
   ifsc_label: 'IFSC',
+  // payment receipts
+  wa_cash: 'ரொக்கக் கட்டணம் பெறப்பட்டது: {amount}. {shop}-இல் உங்கள் நிலுவை இப்போது {total}. நன்றி!',
+  sms_cash: '{shop}: {amount} ரொக்கம் பெறப்பட்டது. மொத்த நிலுவை {total}. நன்றி.',
+  cash_receipt: 'ரொக்கம் சேமிக்கப்பட்டது. {name}-க்கு ரசீது அனுப்பப்பட்டது.',
+  notif_now: 'இப்போது',
+  h_cash: 'ரொக்கமாகச் செலுத்தினார்',
 };

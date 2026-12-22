@@ -69,7 +69,7 @@ function CustRow({ p, t, c, onClick, highlight, right, sub }) {
 
 function Today({ p, w, d, t }) {
   const T = totals(w);
-  const paidToday = Object.values(w.cust).reduce((s, c) => s + c.history.filter((h) => h.kind === 'paid' && h.date === w.day).reduce((a, h) => a - h.amount, 0), 0);
+  const paidToday = Object.values(w.cust).reduce((s, c) => s + c.history.filter((h) => (h.kind === 'paid' || h.kind === 'cash') && h.date === w.day).reduce((a, h) => a - h.amount, 0), 0);
   return (
     <>
       <Top p={p} title={p === 'ios' ? t('today') : t('shop')} sub={p === 'ios' ? t('shop') : null}
@@ -155,22 +155,26 @@ function Customer({ p, w, d, t }) {
         <div className={p === 'ios' ? 'i-group' : 'a-group'}>
           {c.history.slice(0, 5).map((h, i) => (
             <div key={i} className="hist">
-              <span className={'dot ' + (h.kind === 'paid' ? 'g' : '')} />
+              <span className={'dot ' + (h.amount < 0 ? 'g' : '')} />
               <span className="grow">{historyLine(t, h)}</span>
-              <span className={h.kind === 'paid' ? 'good' : ''}>{h.amount > 0 ? '+' : '−'}{rupees(Math.abs(h.amount))}</span>
+              <span className={h.amount < 0 ? 'good' : ''}>{h.amount > 0 ? '+' : '−'}{rupees(Math.abs(h.amount))}</span>
             </div>
           ))}
           {c.history.length === 0 && <div className="empty">—</div>}
         </div>
       </div>
-      <div className="foot">
-        <Btn p={p} onClick={() => d({ type: 'remind', id: c.id })}>{t('send_reminder')}</Btn>
-        <div className="btnrow">
-          <Btn p={p} kind="tonal">{t('call')}</Btn>
-          <Btn p={p} kind="outline" onClick={() => d({ type: 'cash', id: c.id })}>{t('record_cash')}</Btn>
+      {c.owes > 0 ? (
+        <div className="foot">
+          <Btn p={p} onClick={() => d({ type: 'remind', id: c.id })}>{t('send_reminder')}</Btn>
+          <div className="btnrow">
+            <Btn p={p} kind="tonal">{t('call')}</Btn>
+            <Btn p={p} kind="outline" onClick={() => d({ type: 'cash', id: c.id })}>{t('record_cash')}</Btn>
+          </div>
+          <Btn p={p} kind="text danger" onClick={() => d({ type: 'pause', id: c.id })}>{c.paused ? t('resume_rem') : t('stop_rem')}</Btn>
         </div>
-        <Btn p={p} kind="text danger" onClick={() => d({ type: 'pause', id: c.id })}>{c.paused ? t('resume_rem') : t('stop_rem')}</Btn>
-      </div>
+      ) : (
+        <div className="foot"><div className="okbar"><Icon name="check" size={18} color="#0F7A45" width={3} />{t('paid_up')}</div></div>
+      )}
     </>
   );
 }

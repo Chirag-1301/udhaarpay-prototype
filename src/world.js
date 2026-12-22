@@ -53,6 +53,8 @@ export function baseWorld() {
     soundbox: null,
     toast: null,
     seq: 0,
+    buyerNote: null, // a notification on the buyer's phone (payment receipt)
+    lastPaid: null, // the latest settlement: { id, amount, total, kind: 'upi' | 'cash' }
     auto: null, // a scripted demo the current screen should play ('onBehalf')
     stamp: 0, // changes whenever the story jumps, so scripted demos replay
   };
@@ -104,12 +106,20 @@ function saveRaju(w, date, day) {
   w.rajuSaved = true;
 }
 
+// a settled bill always sends the buyer a receipt: WhatsApp (shown as a notification) or SMS
+function receipt(w, id, amount, kind) {
+  w.lastPaid = { id, amount, total: w.cust[id].owes, kind };
+  w.seq += 1;
+  if (w.cust[id].channel === 'wa') w.buyerNote = { id, kind, key: w.seq };
+}
+
 function payIn(w, amount) {
   const c = w.cust.sunita;
   c.owes = Math.max(0, c.owes - amount);
   c.history = [{ date: w.day, amount: -amount, kind: 'paid' }, ...c.history];
   w.sunitaPaid = c.owes === 0;
   announce(w, 'paid', amount);
+  receipt(w, 'sunita', amount, 'upi');
 }
 function undoPay(w) {
   const c = w.cust.sunita;
@@ -126,6 +136,7 @@ export function worldAt(stepIdx) {
   // the soundbox and toasts belong only to the step that makes them
   w.soundbox = null;
   w.toast = null;
+  w.buyerNote = null;
   STEPS[stepIdx].apply(w);
   return w;
 }
@@ -160,6 +171,7 @@ export function reducer(state, a) {
     case 'payRaju': {
       const c = w.cust.raju; const amt = c.owes; c.owes = 0;
       c.history = [{ date: w.day, amount: -amt, kind: 'paid' }, ...c.history];
+      receipt(w, 'raju', amt, 'upi');
       w.buyer = 'smsPaid'; announce(w, 'paid', amt); break;
     }
     case 'upi': w.upiAmount = a.amount; w.buyer = 'upi'; break;
@@ -168,9 +180,19 @@ export function reducer(state, a) {
     case 'remind': toast(w, 'reminder_sent', { name: a.id }); w.reminders += a.id === 'sunita' ? 1 : 0; break;
     case 'pause': w.cust[a.id].paused = !w.cust[a.id].paused; break;
     case 'cash': {
-      const c = w.cust[a.id]; const amt = Math.min(500, c.owes); c.owes -= amt;
-      c.history = [{ date: w.day, amount: -amt, kind: 'paid' }, ...c.history]; toast(w, 'cash_saved'); break;
+      // cash settles the whole tab, and the buyer gets a receipt
+      const c = w.cust[a.id]; const amt = c.owes;
+      if (amt <= 0) break;
+      c.owes = 0;
+      c.history = [{ date: w.day, amount: -amt, kind: 'cash' }, ...c.history];
+      if (a.id === 'sunita') { w.sunitaPaid = true; w.buyerDevice = 'smart'; }
+      receipt(w, a.id, amt, 'cash');
+      if (a.id === 'raju') { w.buyerDevice = 'keypad'; w.buyer = 'smsCash'; }
+      toast(w, 'cash_receipt', { name: a.id });
+      break;
     }
+    case 'openNote': w.buyer = a.kind === 'cash' ? 'waCash' : 'waPaid'; w.buyerNote = null; break;
+    case 'clearNote': if (w.buyerNote && w.buyerNote.key === a.key) w.buyerNote = null; break;
     case 'saveRaju':
       saveRaju(w, a.date, w.day);
       w.auto = null; w.buyerDevice = 'keypad'; w.buyer = 'smsEntry'; toast(w, 'saved_sms', { name: 'raju' }); break;

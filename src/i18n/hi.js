@@ -198,4 +198,10 @@ export default {
   otp_label: '6 अंकों का कोड',
   acct_label: 'खाता संख्या',
   ifsc_label: 'IFSC',
+  // payment receipts
+  wa_cash: 'नकद भुगतान मिला: {amount}। {shop} पर आपका बाकी अब {total} है। धन्यवाद!',
+  sms_cash: '{shop}: {amount} नकद मिले। कुल बाकी {total}। धन्यवाद।',
+  cash_receipt: 'नकद सेव हुआ। {name} को रसीद भेजी गई।',
+  notif_now: 'अभी',
+  h_cash: 'नकद चुकाया',
 };

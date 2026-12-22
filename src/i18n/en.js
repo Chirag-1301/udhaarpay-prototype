@@ -210,4 +210,10 @@ export default {
   otp_label: '6-digit code',
   acct_label: 'Account number',
   ifsc_label: 'IFSC',
+  // payment receipts
+  wa_cash: 'Cash payment received: {amount}. Your tab at {shop} is now {total}. Thank you!',
+  sms_cash: '{shop}: Cash payment of {amount} received. Tab total {total}. Thank you.',
+  cash_receipt: 'Cash saved. Receipt sent to {name}.',
+  notif_now: 'now',
+  h_cash: 'Paid in cash',
 };
