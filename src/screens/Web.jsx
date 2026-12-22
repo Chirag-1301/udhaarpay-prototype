@@ -1,5 +1,7 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { Icon, Avatar, Toast } from '../components/Frames.jsx';
+import usePhases from '../components/usePhases.js';
+import OnboardChat from './OnboardChat.jsx';
 import { rupees, LANGS } from '../i18n/index.js';
 import { totals } from '../world.js';
 import { planItems, statusLine, owingSorted, historyLine, initial, LETTER_COLORS, Checkout } from './Shared.jsx';
@@ -46,6 +48,42 @@ function CustomerTable({ w, d, t, rows }) {
   );
 }
 
+// Record credit for a customer without a smartphone. The date field is the browser's own date picker.
+const WEB_TIMES = [550, 800, 1050, 1750, 2450, 2700];
+
+function WebAdd({ w, d, t }) {
+  const r = w.cust.raju;
+  const auto = w.auto === 'onBehalf' && !w.rajuSaved;
+  const ph = usePhases(WEB_TIMES, 'web:' + (w.stamp || 0), auto);
+  const [date, setDate] = useState('2027-02-05');
+  useEffect(() => {
+    if (auto && ph === WEB_TIMES.length) d({ type: 'saveRaju', date: '2027-02-05' });
+  }, [auto, ph]); // eslint-disable-line react-hooks/exhaustive-deps
+  const amount = auto ? '150'.slice(0, Math.min(3, ph)) : '150';
+  const dateVal = w.rajuSaved ? r.due : auto ? (ph >= 4 ? '2027-02-05' : '') : date;
+  return (
+    <div className="wpanel wadd">
+      <div className="wadd-head"><Icon name="plus" size={18} /><b>{t('w_add')}</b><span className="muted small">{t('add_for')}</span></div>
+      <div className="wadd-row">
+        <label><span>{t('customer')}</span>
+          <select value="raju" disabled><option value="raju">{t.who('raju')} · {t('dev_keypad')}</option></select>
+        </label>
+        <label><span>{t('amount')}</span>
+          <input readOnly value={'₹' + amount} className={auto && ph < 3 ? 'focus' : ''} />
+        </label>
+        <label><span>{t('pay_by')}</span>
+          <input type="date" min={w.day} max="2027-03-31" value={dateVal} disabled={w.rajuSaved || auto}
+            className={auto && ph === 4 ? 'focus' : ''} onChange={(e) => setDate(e.target.value)} />
+        </label>
+        {w.rajuSaved
+          ? <span className="good small wadd-ok"><Icon name="check" size={16} color="#0F7A45" width={3} />{t('saved_sms', { name: t.who('raju') })}</span>
+          : <button className={'wbtn' + (auto && ph === 5 ? ' press' : '')} onClick={() => d({ type: 'saveRaju', date: dateVal || '2027-02-05' })}>{t('save_sms')}</button>}
+      </div>
+      <div className="muted small">{t('add_sms_note', { name: t.who('raju') })}</div>
+    </div>
+  );
+}
+
 function Overview({ w, d, t }) {
   const T = totals(w);
   const max = Math.max(...Object.values(T.buckets), 1);
@@ -61,12 +99,7 @@ function Overview({ w, d, t }) {
           {w.alertDone ? <span className="good small">{t('alert_done', { amount: rupees(900) })}</span> : <button className="wbtn" onClick={() => d({ type: 'alert' })}>{t('alert_send')}</button>}
         </div>
       )}
-      {w.shop === 'addCredit' && (
-        <div className="wbanner"><Icon name="plus" size={20} />
-          <div className="grow"><b>{t('w_add')}</b> · {t.who('raju')} · ₹150 · {t('pay_by')} {t.date(w.cust.raju.due)}</div>
-          {w.rajuSaved ? <span className="good small">{t('saved_sms', { name: t.who('raju') })}</span> : <button className="wbtn" onClick={() => d({ type: 'saveRaju' })}>{t('save_sms')}</button>}
-        </div>
-      )}
+      {w.shop === 'addCredit' && <WebAdd w={w} d={d} t={t} />}
       <div className="wkpis">
         <div className="wkpi"><div className="muted small">{t('w_owed')}</div><b>{rupees(T.total)}</b><div className="muted small">{t('n_customers', { n: T.owing.length })}</div></div>
         <div className="wkpi"><div className="muted small">{t('w_overdue')}</div><b className="bad">{rupees(T.overdueSum)}</b><div className="muted small">{t('n_customers', { n: T.overdue.length })}</div></div>
@@ -163,52 +196,13 @@ function Rules({ w, d, t }) {
   );
 }
 
-function Onboard({ w, d, t, setLang }) {
-  const s = w.obStep;
-  const reg = w.waMode === 'regular';
-  return (
-    <div className="wpanel wob">
-      <div className="small muted">{t('w_onboard')}</div>
-      {s === 'lang' && (<>
-        <h3>{t('ob_lang_t')}</h3><div className="small muted">{t('ob_lang_note')}</div>
-        <div className="wlangs">{LANGS.map((l) => <button key={l.code} lang={l.code} className={'wlang' + (t.code === l.code ? ' on' : '')} onClick={() => setLang(l.code)}>{l.label}</button>)}</div>
-        <button className="wbtn" onClick={() => d({ type: 'ob', step: 'wa' })}>{t('continue')}</button>
-      </>)}
-      {(s === 'wa' || s === 'conn' || s === 'reg') && (<>
-        <h3>{t('ob_wa_t')}</h3><div className="small muted">{t('ob_wa_s')}</div>
-        <div className="wrow">
-          <button className={'wa-choice' + (s === 'conn' ? ' on' : '')} onClick={() => d({ type: 'ob', step: 'conn', mode: 'business' })}>
-            <div className="row"><span className="wab">B</span><b className="grow">{t('wa_business')}</b><span className="tag good">{t('free')}</span></div>
-            <div className="muted small">{t('ob_biz_d')}</div>
-          </button>
-          <button className={'wa-choice' + (s === 'reg' ? ' on' : '')} onClick={() => d({ type: 'ob', step: 'reg', mode: 'regular' })}>
-            <div className="row"><span className="wab reg"><Icon name="chat" size={16} color="#fff" /></span><b className="grow">{t('wa_regular')}</b><span className="tag blue">{t('per_month')}</span></div>
-            <div className="muted small">{t('ob_reg_d')}</div>
-          </button>
-        </div>
-        {s === 'conn' && <div className="wsteps">{[1, 2, 3].map((i) => <div key={i}><span className="num">{i}</span>{t('ob_conn_' + i)}</div>)}<div className="small muted">{t('ob_conn_13')}</div><button className="wbtn" onClick={() => d({ type: 'ob', step: 'plan', mode: 'business' })}>{t('ob_conn_btn')}</button></div>}
-        {s === 'reg' && <div className="wsteps"><div>{t('ob_reg_s')}</div><div><b>₹49</b> · {t('first_month_free')} · {t('ob_reg_cost')}</div><button className="wbtn" onClick={() => d({ type: 'ob', step: 'plan', mode: 'regular' })}>{t('ob_reg_btn')}</button></div>}
-        {s === 'wa' && <div className="tipbox"><b>{t('tip')}</b> {t('ob_tip')}</div>}
-      </>)}
-      {(s === 'plan' || s === 'qr') && (<>
-        <h3>{t('ob_plan_t')}</h3>
-        <table className="wt"><tbody>
-          {[['pl_book', 'included'], ['pl_sb', 'included'], ['pl_sms', 'included']].map(([a]) => <tr key={a}><th scope="row">{t(a)}</th><td className="good" style={{ textAlign: 'right' }}>{t('included')}</td></tr>)}
-          <tr><th scope="row">{t('wa_reminders')} · {reg ? t('pl_wa_reg') : t('pl_wa_biz')}</th><td style={{ textAlign: 'right' }}><b>{reg ? t('per_month') : t('free')}</b></td></tr>
-        </tbody></table>
-        {reg && <div className="small muted">{t('pl_biz_note')}</div>}
-        <button className="wbtn" onClick={() => d({ type: 'obDone' })}>{reg ? t('setup_autopay') : t('ob_start')}</button>
-      </>)}
-    </div>
-  );
-}
 
 export default function WebApp({ w, d, t, setLang }) {
   const s = w.shop;
   const page = s === 'onboard' ? 'onboard' : s === 'checkout' ? 'checkout' : s === 'plan' ? 'plan' : s === 'settings' ? 'settings' : s === 'customer' ? 'customer' : s === 'customers' ? 'customers' : 'today';
   const nav = [['today', 'w_overview', 'chart'], ['customers', 'customers', 'users'], ['plan', 'ai_plan', 'spark'], ['settings', 'w_rules', 'gear']];
   let body;
-  if (page === 'onboard') body = <Onboard w={w} d={d} t={t} setLang={setLang} />;
+  if (page === 'onboard') body = <div className="web-chat"><OnboardChat p="web" w={w} d={d} t={t} setLang={setLang} /></div>;
   else if (page === 'checkout') body = <div className="wco"><Checkout w={w} d={d} t={t} /></div>;
   else if (page === 'plan') body = <Plan w={w} d={d} t={t} />;
   else if (page === 'settings') body = <Rules w={w} d={d} t={t} />;

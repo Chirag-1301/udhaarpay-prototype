@@ -27,7 +27,8 @@ export function baseWorld() {
   return {
     day: DAY1,
     onboarded: true,
-    obStep: 'lang',
+    obTurn: 0, // how far the setup chat has got (see OB_TURNS)
+    obTarget: 0, // the story plays the chat up to this turn
     waMode: 'business',
     cust,
     entries: [],
@@ -52,6 +53,8 @@ export function baseWorld() {
     soundbox: null,
     toast: null,
     seq: 0,
+    auto: null, // a scripted demo the current screen should play ('onBehalf')
+    stamp: 0, // changes whenever the story jumps, so scripted demos replay
   };
 }
 
@@ -75,14 +78,16 @@ export const SECTIONS = ['sec_setup', 'sec_buyer', 'sec_shop', 'sec_ai', 'sec_de
 
 // Each step changes the world from the previous step's state.
 export const STEPS = [
-  { sec: 0, apply: (w) => { w.onboarded = false; w.obStep = 'lang'; w.shop = 'onboard'; w.buyer = 'home'; } },
-  { sec: 0, apply: (w) => { w.obStep = 'wa'; w.shop = 'onboard'; } },
-  { sec: 1, apply: (w) => { w.onboarded = true; w.waMode = 'business'; w.shop = 'today'; w.buyer = 'home'; } },
+  // setup is a chat: step 1 plays language, mobile OTP, PAN, bank and shop; step 2 WhatsApp, plan and QR
+  { sec: 0, apply: (w) => { w.onboarded = false; w.shop = 'onboard'; w.buyer = 'home'; w.obTurn = 0; w.obTarget = 5; w.auto = 'ob'; w.waMode = 'business'; } },
+  { sec: 0, apply: (w) => { w.shop = 'onboard'; w.obTurn = 5; w.obTarget = 8; w.auto = 'ob'; w.waMode = 'business'; } },
+  { sec: 1, apply: (w) => { w.onboarded = true; w.waMode = 'business'; w.shop = 'today'; w.buyer = 'home'; w.auto = null; w.obTurn = 8; } },
   { sec: 1, apply: (w) => { w.buyer = 'camera'; } },
   { sec: 1, apply: (w) => { w.buyer = 'waPromise'; } },
   { sec: 2, apply: (w) => { addCredit(w, 'sunita', 280, DAY1, 'credit'); w.buyerDate = '2027-01-31'; w.buyer = 'waRecorded'; w.shop = 'today'; announce(w, 'promise', 280, '2027-01-31'); } },
-  { sec: 2, apply: (w) => { addCredit(w, 'raju', 150, DAY1, 'sms'); w.rajuSaved = true; w.buyerDevice = 'keypad'; w.buyer = 'smsEntry'; w.shop = 'addCredit'; w.soundbox = null; } },
-  { sec: 2, apply: (w) => { w.day = MONTH_END; w.buyerDevice = 'smart'; w.buyer = 'home'; w.shop = 'customers'; w.entries = []; } },
+  // Raju has a keypad phone: Ramesh records the credit for him; the screen plays it and then saves.
+  { sec: 2, apply: (w) => { w.buyerDevice = 'keypad'; w.buyer = w.rajuSaved ? 'smsEntry' : 'inbox'; w.shop = 'addCredit'; w.auto = 'onBehalf'; w.soundbox = null; } },
+  { sec: 2, apply: (w) => { saveRaju(w, '2027-02-05', DAY1); w.auto = null; w.day = MONTH_END; w.buyerDevice = 'smart'; w.buyer = 'home'; w.shop = 'customers'; w.entries = []; } },
   { sec: 3, apply: (w) => { w.shop = 'plan'; } },
   { sec: 3, apply: (w) => { w.planApproved = true; w.shop = 'plan'; toast(w, 'plan_approved'); } },
   { sec: 3, apply: (w) => { w.reminders = 1; w.buyer = 'waReminder'; w.shop = 'customer'; w.shopCust = 'sunita'; w.toast = null; } },
@@ -92,6 +97,12 @@ export const STEPS = [
   { sec: 4, apply: (w) => { w.request = null; w.requestDone = 'no'; w.buyer = 'waAskMore'; w.limit = 500; w.shop = 'settings'; w.soundbox = null; toast(w, 'limit_changed', { limit: 500 }); } },
   { sec: 5, apply: (w) => { w.buyer = 'waDist'; w.shop = 'checkout'; w.coLater = true; w.coDone = false; w.toast = null; } },
 ];
+
+function saveRaju(w, date, day) {
+  if (!w.rajuSaved) addCredit(w, 'raju', 150, day, 'sms');
+  if (date) w.cust.raju.due = date;
+  w.rajuSaved = true;
+}
 
 function payIn(w, amount) {
   const c = w.cust.sunita;
@@ -123,11 +134,25 @@ export function reducer(state, a) {
   if (a.type === 'set') return a.world;
   const w = clone(state);
   switch (a.type) {
-    case 'buyer': w.buyer = a.screen; if (a.device) w.buyerDevice = a.device; break;
-    case 'shop': w.shop = a.screen; if (a.cust) w.shopCust = a.cust; break;
+    case 'buyer':
+      if (a.device === 'keypad' && w.buyerDevice !== 'keypad') {
+        // a keypad phone can't scan the QR or use WhatsApp: Ramesh records it for the customer
+        w.buyerDevice = 'keypad';
+        if (w.rajuSaved) w.buyer = 'smsEntry';
+        else { w.buyer = 'inbox'; w.shop = 'addCredit'; w.auto = 'onBehalf'; w.stamp = (w.stamp || 0) + 1; }
+        break;
+      }
+      if (a.device === 'smart' && w.buyerDevice !== 'smart') {
+        w.buyerDevice = 'smart'; w.buyer = a.screen || 'home';
+        if (w.shop === 'addCredit' && !w.rajuSaved) w.shop = 'today';
+        w.auto = null;
+        break;
+      }
+      w.buyer = a.screen; if (a.device) w.buyerDevice = a.device; break;
+    case 'shop': w.shop = a.screen; if (a.cust) w.shopCust = a.cust; w.auto = null; break;
     case 'pickDate': {
       if (!w.entries.find((e) => e.id === 'sunita')) addCredit(w, 'sunita', 280, w.day, 'credit');
-      w.buyerDate = a.date; w.buyer = 'waRecorded'; w.shop = 'today';
+      w.buyerDate = a.date; w.cust.sunita.due = a.date; w.buyer = 'waRecorded'; w.shop = 'today';
       announce(w, 'promise', 280, a.date);
       break;
     }
@@ -147,8 +172,8 @@ export function reducer(state, a) {
       c.history = [{ date: w.day, amount: -amt, kind: 'paid' }, ...c.history]; toast(w, 'cash_saved'); break;
     }
     case 'saveRaju':
-      if (!w.rajuSaved) addCredit(w, 'raju', 150, w.day, 'sms');
-      w.rajuSaved = true; w.buyerDevice = 'keypad'; w.buyer = 'smsEntry'; toast(w, 'saved_sms', { name: 'raju' }); break;
+      saveRaju(w, a.date, w.day);
+      w.auto = null; w.buyerDevice = 'keypad'; w.buyer = 'smsEntry'; toast(w, 'saved_sms', { name: 'raju' }); break;
     case 'alert': w.alertDone = true; toast(w, 'alert_done', { amount: '₹900' }); break;
     case 'request': w.request = { id: 'sunita', amount: 350 }; w.shop = 'approval'; w.buyer = 'waAskMore'; w.requestDone = null; announce(w, 'chime'); break;
     case 'decide': {
@@ -161,8 +186,10 @@ export function reducer(state, a) {
     }
     case 'limit': w.limit = a.value; break;
     case 'autoSend': w.autoSend = !w.autoSend; break;
-    case 'ob': w.obStep = a.step; w.shop = 'onboard'; w.onboarded = false; if (a.mode) w.waMode = a.mode; break;
-    case 'obDone': w.onboarded = true; w.shop = 'today'; break;
+    case 'ob': w.obTurn = a.step === 'wa' ? 5 : 0; w.obTarget = 0; w.auto = null; w.shop = 'onboard'; w.onboarded = false; if (a.mode) w.waMode = a.mode; break;
+    case 'obNext': w.obTurn = Math.min(8, (w.obTurn || 0) + 1); if (a.mode) w.waMode = a.mode; break;
+    case 'obMode': w.waMode = a.mode; break;
+    case 'obDone': w.onboarded = true; w.shop = 'today'; w.auto = null; break;
     case 'coPick': w.coLater = a.later; break;
     case 'coPay': w.coDone = true; w.buyer = 'waDist'; break;
     case 'clearSoundbox': w.soundbox = null; break;

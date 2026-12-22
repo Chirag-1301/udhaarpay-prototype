@@ -1,9 +1,11 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { Icon, Avatar, Toast } from '../components/Frames.jsx';
-import { rupees, LANGS } from '../i18n/index.js';
+import DatePicker from '../components/DatePicker.jsx';
+import usePhases from '../components/usePhases.js';
+import { rupees, LANGS, bcpOf } from '../i18n/index.js';
 import { totals } from '../world.js';
 import { planItems, statusLine, owingSorted, historyLine, initial, LETTER_COLORS, Checkout } from './Shared.jsx';
-import { QrArt } from './Buyer.jsx';
+import OnboardChat from './OnboardChat.jsx';
 
 // One merchant app, drawn natively for iOS (p = 'ios') and Android Material (p = 'android').
 
@@ -286,145 +288,61 @@ function Settings({ p, w, d, t }) {
   );
 }
 
+// Raju has a keypad phone, so Ramesh records the credit for him. In the story this plays by itself:
+// Ramesh types 150, picks 5 Feb in the phone's own date picker, and saves; Raju gets an SMS.
+const ON_BEHALF_TIMES = [550, 800, 1050, 1650, 2450, 3150, 3400, 3950, 4200];
+const RAJU_DATE = '2027-02-05';
+
 function AddCredit({ p, w, d, t }) {
   const r = w.cust.raju;
+  const auto = w.auto === 'onBehalf' && !w.rajuSaved;
+  const ph = usePhases(ON_BEHALF_TIMES, 'mob:' + (w.stamp || 0), auto);
+  const [pick, setPick] = useState(null);
+  const [date, setDate] = useState(null);
+  useEffect(() => {
+    if (auto && ph === ON_BEHALF_TIMES.length) d({ type: 'saveRaju', date: RAJU_DATE });
+  }, [auto, ph]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  let amount = '150'; let shown = w.rajuSaved ? r.due : date; let pickerVal = pick;
+  if (auto) {
+    amount = '150'.slice(0, Math.min(3, ph));
+    pickerVal = ph >= 4 && ph < 7 ? (ph >= 5 ? RAJU_DATE : w.day) : null;
+    shown = ph >= 7 ? RAJU_DATE : null;
+  }
+  const grp = p === 'ios' ? 'i-group' : 'a-group';
   return (
     <>
       <Top p={p} title={t('add_credit')} sub={t('add_for')} back={t('today')} onBack={() => d({ type: 'shop', screen: 'today' })} />
       <div className="scroll">
-        <div className={p === 'ios' ? 'i-group' : 'a-group'}>
-          <div className="set-item row"><span className="muted grow">{t('customer')}</span><b>{t.who('raju')} · SMS</b></div>
-          <div className="set-item row"><span className="muted grow">{t('amount')}</span><b className="big-inline">₹150</b></div>
-          <div className="set-item row"><span className="muted grow">{t('pay_by')}</span><b>{t.date(r.due)}</b></div>
-        </div>
-        {w.rajuSaved && <div className="okbar" style={{ marginTop: 14 }}><Icon name="check" size={18} color="#0F7A45" width={3} />{t('saved_sms', { name: t.who('raju') })}</div>}
-      </div>
-      <div className="foot">{!w.rajuSaved && <Btn p={p} onClick={() => d({ type: 'saveRaju' })}>{t('save_sms')}</Btn>}</div>
-    </>
-  );
-}
-
-function Onboard({ p, w, d, t, setLang }) {
-  const step = w.obStep;
-  const sec = p === 'ios' ? 'i-section' : 'a-section';
-  if (step === 'lang') {
-    return (
-      <>
-        <div className="ob-pad"><div className="muted small">{t('ob_step', { n: 1 })}</div><h2 className={p === 'ios' ? 'i-title' : 'a-hl'}>{t('ob_lang_t')}</h2><div className="muted small">{t('ob_lang_s')}</div></div>
-        <div className="scroll">
-          <div className={p === 'ios' ? 'i-group' : 'a-group'}>
-            {LANGS.slice(1).concat(LANGS[0]).map((l) => (
-              <button key={l.code} className="set-item row lang" lang={l.code} onClick={() => setLang(l.code)}>
-                <b className="grow" style={{ textAlign: 'left' }}>{l.label}</b>
-                {t.code === l.code && <Icon name="check" size={18} width={3} color={p === 'ios' ? '#2F5BEA' : '#8B5E3C'} />}
-              </button>
-            ))}
-          </div>
-          <div className="muted small" style={{ margin: '12px 6px' }}>{t('ob_lang_note')}</div>
-        </div>
-        <div className="foot"><Btn p={p} onClick={() => d({ type: 'ob', step: 'wa' })}>{t('continue')}</Btn></div>
-      </>
-    );
-  }
-  if (step === 'wa') {
-    return (
-      <>
-        <div className="ob-pad"><div className="muted small">{t('ob_step', { n: 2 })}</div><h2 className={p === 'ios' ? 'i-title sm' : 'a-hl'}>{t('ob_wa_t')}</h2><div className="muted small">{t('ob_wa_s')}</div></div>
-        <div className="scroll">
-          <button className={'wa-choice' + (w.waMode === 'business' ? ' on' : '')} onClick={() => d({ type: 'ob', step: 'conn', mode: 'business' })}>
-            <div className="row"><span className="wab">B</span><b className="grow">{t('wa_business')}</b><span className="tag good">{t('free')}</span></div>
-            <div className="muted small">{t('ob_biz_d')}</div>
+        <div className={grp}>
+          <div className="set-item row"><span className="muted grow">{t('customer')}</span><b>{t.who('raju')} · {t('dev_keypad')}</b></div>
+          <div className={'set-item row' + (auto && ph < 3 ? ' focus' : '')}><span className="muted grow">{t('amount')}</span><b className="big-inline">₹{amount}{auto && ph < 3 && <span className="caret" />}</b></div>
+          <button className={'set-item row' + (auto && ph === 3 ? ' tap' : '')} disabled={w.rajuSaved} onClick={() => setPick(shown || RAJU_DATE)}>
+            <span className="muted grow" style={{ textAlign: 'left' }}>{t('pay_by')}</span>
+            <b className={shown ? '' : 'acc'}>{shown ? t.date(shown) : t('choose_date')}</b>
+            <Icon name="calendar" size={18} />
           </button>
-          <button className={'wa-choice' + (w.waMode === 'regular' ? ' on' : '')} onClick={() => d({ type: 'ob', step: 'reg', mode: 'regular' })}>
-            <div className="row"><span className="wab reg"><Icon name="chat" size={16} color="#fff" /></span><b className="grow">{t('wa_regular')}</b><span className="tag blue">{t('per_month')}</span></div>
-            <div className="muted small">{t('ob_reg_d')}</div>
-          </button>
-          <div className="muted small" style={{ margin: '4px 4px 0' }}>{t('ob_check')}</div>
-          <div className="tipbox"><b>{t('tip')}</b> {t('ob_tip')}</div>
         </div>
-      </>
-    );
-  }
-  if (step === 'conn') {
-    return (
-      <>
-        <div className="ob-pad"><div className="muted small">{t('wa_business')} · {t('free')}</div><h2 className={p === 'ios' ? 'i-title sm' : 'a-hl'}>{t('ob_conn_t')}</h2></div>
-        <div className="scroll">
-          <div className={p === 'ios' ? 'i-card row' : 'a-outline row'}><span className="wab">B</span><div className="grow"><b>{t('shop')}</b><div className="muted small">+91 98••• ••210</div></div></div>
-          <div className={p === 'ios' ? 'i-group' : 'a-group'}>
-            {[1, 2, 3].map((i) => <div key={i} className="set-item row"><span className="num">{i}</span><span className="grow">{t('ob_conn_' + i)}</span></div>)}
-          </div>
-          <div className="muted small" style={{ margin: '10px 4px' }}>{t('ob_conn_13')}</div>
-        </div>
-        <div className="foot">
-          <div className="okbar"><span className="grow">{t('wa_reminders')}</span>{t('free')}</div>
-          <Btn p={p} onClick={() => d({ type: 'ob', step: 'plan', mode: 'business' })}>{t('ob_conn_btn')}</Btn>
-          <Btn p={p} kind="text" onClick={() => d({ type: 'ob', step: 'wa' })}>{t('back')}</Btn>
-        </div>
-      </>
-    );
-  }
-  if (step === 'reg') {
-    return (
-      <>
-        <div className="ob-pad"><div className="muted small">{t('wa_regular')} · {t('per_month')}</div><h2 className={p === 'ios' ? 'i-title sm' : 'a-hl'}>{t('ob_reg_t')}</h2><div className="muted small">{t('ob_reg_s')}</div></div>
-        <div className="scroll">
-          <div className="wa-preview">
-            <div className="wa-preview-head"><span className="wab sm">U</span><div><b>UdhaarPay</b><div className="small">{t('ob_reg_for', { shop: t('shop') })}</div></div></div>
-            <div className="bubble in">{t('wa_remind', { name: t.who('sunita'), amount: rupees(1840), shop: t('shop'), date: t.date('2027-01-31') })}</div>
-          </div>
-          <div className={p === 'ios' ? 'i-card' : 'a-outline'}>
-            <div className="row-between"><b className="big-amt">₹49</b><span className="tag amber">{t('first_month_free')}</span></div>
-            <div className="muted small">{t('ob_reg_cost')}</div>
-          </div>
-        </div>
-        <div className="foot">
-          <Btn p={p} onClick={() => d({ type: 'ob', step: 'plan', mode: 'regular' })}>{t('ob_reg_btn')}</Btn>
-          <Btn p={p} kind="tonal" onClick={() => d({ type: 'ob', step: 'conn', mode: 'business' })}>{t('ob_switch_biz')}</Btn>
-        </div>
-      </>
-    );
-  }
-  if (step === 'plan') {
-    const reg = w.waMode === 'regular';
-    const rows = [['pl_book', 'pl_book_s'], ['pl_sb', 'pl_sb_s'], ['pl_sms', 'pl_sms_s']];
-    return (
-      <>
-        <div className="ob-pad"><div className="muted small">{t('ob_step', { n: 3 })}</div><h2 className={p === 'ios' ? 'i-title' : 'a-hl'}>{t('ob_plan_t')}</h2></div>
-        <div className="scroll">
-          <div className={p === 'ios' ? 'i-group' : 'a-group'}>
-            {rows.map(([a, b]) => <div key={a} className="set-item row"><div className="grow"><div>{t(a)}</div><div className="muted small">{t(b)}</div></div><b className="good">{t('included')}</b></div>)}
-            <div className="set-item row hl"><div className="grow"><div>{t('wa_reminders')}</div><div className="muted small">{reg ? t('pl_wa_reg') : t('pl_wa_biz')}</div></div><b className={reg ? '' : 'good'}>{reg ? t('per_month') : t('free')}</b></div>
-          </div>
-          {reg && <div className="muted small" style={{ margin: '10px 4px' }}>{t('pl_biz_note')}</div>}
-          <div className="totalbar"><div><div className="small">{t('today_lbl')}</div><b>₹0</b></div>{reg && <div style={{ textAlign: 'right' }}><div className="small">{t('from_date', { date: t.date('2027-02-22') })}</div><b>{t('per_month')}</b></div>}</div>
-        </div>
-        <div className="foot">
-          <Btn p={p} onClick={() => d({ type: 'ob', step: 'qr' })}>{reg ? t('setup_autopay') : t('continue')}</Btn>
-          <div className="muted small center">{t('change_any')}</div>
-        </div>
-      </>
-    );
-  }
-  // qr
-  return (
-    <>
-      <div className="ob-pad"><div className="muted small">{t('ob_step', { n: 4 })}</div><h2 className={p === 'ios' ? 'i-title sm' : 'a-hl'}>{t('ob_qr_t')}</h2><div className="muted small">{t('ob_qr_s')}</div></div>
-      <div className="scroll">
-        <div className="qr-card"><QrArt size={140} /><div>{t('shop')}</div></div>
-        <div className={sec}>{t('set_rules')}</div>
-        <div className={p === 'ios' ? 'i-group' : 'a-group'}>
-          <div className="set-item"><div>{t('set_limit')}</div><div className="slider-row"><input type="range" min="0" max="3000" step="100" value={w.limit} aria-label={t('set_limit')} onChange={(e) => d({ type: 'limit', value: Number(e.target.value) })} /><b>{rupees(w.limit)}</b></div></div>
-        </div>
+        <div className="muted small note">{t('add_sms_note', { name: t.who('raju') })}</div>
+        {w.rajuSaved && <div className="okbar"><Icon name="check" size={18} color="#0F7A45" width={3} />{t('saved_sms', { name: t.who('raju') })}</div>}
       </div>
-      <div className="foot"><Btn p={p} onClick={() => d({ type: 'obDone' })}>{t('ob_start')}</Btn></div>
+      <div className="foot">
+        {!w.rajuSaved && <Btn p={p} kind={'primary' + (auto && ph === 8 ? ' press' : '')} onClick={() => d({ type: 'saveRaju', date: shown || RAJU_DATE })}>{t('save_sms')}</Btn>}
+      </div>
+      {pickerVal && (
+        <DatePicker os={p} bcp={bcpOf(t.code)} t={t} value={pickerVal} today={w.day} min={w.day} max="2027-03-31"
+          accent={p === 'ios' ? '#2F5BEA' : '#8B5E3C'} press={auto && ph === 6}
+          onChange={(v) => { if (!auto) setPick(v); }}
+          onCancel={() => { if (!auto) setPick(null); }}
+          onDone={() => { if (!auto) { setDate(pick); setPick(null); } }} />
+      )}
     </>
   );
 }
 
 export default function MobileApp({ p, w, d, t, setLang }) {
   const s = w.shop;
-  if (s === 'onboard') return <div className={'app-' + p} lang={t.code}><Onboard p={p} w={w} d={d} t={t} setLang={setLang} /></div>;
+  if (s === 'onboard') return <div className={'app-' + p} lang={t.code}><OnboardChat p={p} w={w} d={d} t={t} setLang={setLang} /></div>;
   if (s === 'checkout') return <div className={'app-' + p + ' web-in-phone'} lang={t.code}><Checkout w={w} d={d} t={t} compact /></div>;
   const active = { today: 'today', addCredit: 'today', approval: 'today', alert: 'today', customers: 'customers', customer: 'customers', plan: 'plan', settings: 'settings' }[s] || 'today';
   const Screen = { today: Today, customers: Customers, customer: Customer, plan: Plan, alert: Alert, approval: Approval, settings: Settings, addCredit: AddCredit }[s] || Today;

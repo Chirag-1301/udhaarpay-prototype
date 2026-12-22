@@ -1,10 +1,12 @@
 import React, { useState } from 'react';
 import { Icon, Avatar, Logo } from '../components/Frames.jsx';
-import { rupees } from '../i18n/index.js';
+import DatePicker from '../components/DatePicker.jsx';
+import usePhases from '../components/usePhases.js';
+import { rupees, bcpOf } from '../i18n/index.js';
 
-function Bubble({ out, children, time, ticks }) {
+function Bubble({ out, children, time, ticks, pop }) {
   return (
-    <div className={'bubble ' + (out ? 'out' : 'in')}>
+    <div className={'bubble ' + (out ? 'out' : 'in') + (pop ? ' pop' : '')}>
       {children}
       {(time || ticks) && <div className="btime">{time}{ticks && <span className={ticks === 'blue' ? 'tick blue' : 'tick'}> ✓✓</span>}</div>}
     </div>
@@ -13,42 +15,81 @@ function Bubble({ out, children, time, ticks }) {
 
 const first = (str) => Array.from(str)[0];
 
-function WaShell({ t, title, sub, initials, children, color = '#8B5E3C' }) {
+// WhatsApp chat, drawn as it looks on iOS (light header) or Android (green header).
+// `draft` is text sitting in the message box; `sendPress` shows the send button being tapped.
+function WaShell({ t, os = 'ios', title, sub, initials, children, color = '#8B5E3C', draft, caret, sendPress, overlay }) {
+  const typing = draft != null;
   return (
-    <div className="wa">
+    <div className={'wa ' + os}>
       <div className="wa-head">
-        <Icon name="back" size={18} color="#fff" width={2.5} />
+        <Icon name="back" size={os === 'ios' ? 22 : 18} color={os === 'ios' ? '#007AFF' : '#fff'} width={2.5} />
         <Avatar letter={initials || first(title)} color={color} size={34} />
-        <div><div className="wa-name">{title}</div><div className="wa-sub">{sub}</div></div>
+        <div><div className="wa-name">{title}</div><div className={'wa-sub' + (sub === t('wa_typing') ? ' typing-sub' : '')}>{sub}</div></div>
       </div>
       <div className="wa-body">{children}</div>
-      <div className="wa-input"><div className="wa-field">{t('wa_type')}</div><div className="wa-mic"><Icon name="mic" size={18} color="#fff" /></div></div>
+      <div className="wa-input">
+        {os === 'ios' && <span className="wa-plus" aria-hidden="true">+</span>}
+        <div className={'wa-field' + (typing ? ' has' : '')}>{typing ? <>{draft}{caret && <span className="caret" />}</> : t('wa_type')}</div>
+        <div className={'wa-mic' + (sendPress ? ' press' : '')}><Icon name={typing ? 'send' : 'mic'} size={18} color="#fff" /></div>
+      </div>
+      {overlay}
     </div>
+  );
+}
+
+// She types 280 into the ready message, sends it, the shop's number "types", then the dates arrive.
+const PROMISE_TIMES = [650, 900, 1150, 1650, 1850, 2300, 3200];
+const PRESETS = ['2027-01-31', '2027-02-07'];
+
+function PromiseChat({ w, d, t, os }) {
+  const s = w.cust.sunita;
+  const shop = t('shop');
+  const recorded = w.buyer === 'waRecorded';
+  const ph = usePhases(PROMISE_TIMES, w.buyer + ':' + (w.stamp || 0), !recorded);
+  const [picker, setPicker] = useState(null);
+  const composing = ph < 5;
+  const draft = composing ? t('wa_add', { shop, amount: '₹' + '280'.slice(0, Math.min(3, ph)) }) : null;
+  const custom = w.buyerDate && !PRESETS.includes(w.buyerDate);
+  const overlay = picker && (
+    <DatePicker os={os} bcp={bcpOf(t.code)} t={t} value={picker} today={w.day} min={w.day} max="2027-03-31"
+      accent={os === 'ios' ? '#007AFF' : '#008069'} onChange={setPicker}
+      onCancel={() => setPicker(null)} onDone={() => { d({ type: 'pickDate', date: picker }); setPicker(null); }} />
+  );
+  return (
+    <WaShell t={t} os={os} title={shop} sub={ph === 6 ? t('wa_typing') : t('wa_biz')} draft={draft} caret={ph < 4} sendPress={ph === 4} overlay={overlay}>
+      {ph >= 5 && <Bubble out time="7:42 pm" ticks={ph >= 6 ? 'blue' : 'grey'} pop={!recorded}>{t('wa_add', { shop, amount: '₹280' })}</Bubble>}
+      {ph === 6 && <div className="bubble in pop" aria-label={t('wa_typing')}><span className="typing"><i /><i /><i /></span></div>}
+      {ph >= 7 && (
+        <Bubble pop={!recorded}>
+          {t('wa_when', { amount: '₹280' })}
+          <div className="wa-btns">
+            {PRESETS.map((iso) => (
+              <button key={iso} className={'wa-btn' + (w.buyerDate === iso ? ' on' : '')} onClick={() => d({ type: 'pickDate', date: iso })}>{t.date(iso)}</button>
+            ))}
+            <button className={'wa-btn' + (custom ? ' on' : '')} onClick={() => setPicker(custom ? w.buyerDate : '2027-02-15')}>
+              <Icon name="calendar" size={15} style={{ verticalAlign: '-2px', marginRight: 6 }} />{t('wa_other_date')}
+            </button>
+          </div>
+        </Bubble>
+      )}
+      {recorded && (
+        <>
+          <Bubble out time="7:43 pm" ticks="blue">{t.date(w.buyerDate || '2027-01-31')}</Bubble>
+          <Bubble pop><b>{t('wa_recorded', { amount: '₹280', date: t.date(w.buyerDate || '2027-01-31'), total: rupees(s.owes) })}</b></Bubble>
+        </>
+      )}
+    </WaShell>
   );
 }
 
 const Chip = ({ children }) => <div className="wa-chip">{children}</div>;
 
-export function BuyerSmart({ w, d, t }) {
+export function BuyerSmart({ w, d, t, os = 'ios' }) {
   const s = w.cust.sunita;
   const shop = t('shop');
   const due = t.date(s.due);
   const owes = rupees(s.owes);
   const name = t.who('sunita');
-  const promiseMsgs = (
-    <>
-      <Bubble out time="7:42 pm" ticks="blue">{t('wa_add', { shop, amount: '₹280' })}</Bubble>
-      <Bubble>
-        {t('wa_when', { amount: '₹280' })}
-        <div className="wa-btns">
-          {['2027-01-31', '2027-02-07'].map((iso) => (
-            <button key={iso} className={'wa-btn' + (w.buyerDate === iso ? ' on' : '')} onClick={() => d({ type: 'pickDate', date: iso })}>{t.date(iso)}</button>
-          ))}
-          <button className="wa-btn" onClick={() => d({ type: 'pickDate', date: '2027-02-15' })}>{t('wa_other_date')}</button>
-        </div>
-      </Bubble>
-    </>
-  );
   const reminder = (
     <>
       <Chip>{t.date('2027-01-31')} · 7:00 pm</Chip>
@@ -97,22 +138,12 @@ export function BuyerSmart({ w, d, t }) {
       );
     case 'waPromise':
     case 'waRecorded':
-      return (
-        <WaShell t={t} title={shop} sub={t('wa_biz')}>
-          {promiseMsgs}
-          {w.buyer === 'waRecorded' && (
-            <>
-              <Bubble out time="7:43 pm" ticks="blue">{t.date(w.buyerDate || '2027-01-31')}</Bubble>
-              <Bubble><b>{t('wa_recorded', { amount: '₹280', date: t.date(w.buyerDate || '2027-01-31'), total: rupees(s.owes) })}</b></Bubble>
-            </>
-          )}
-        </WaShell>
-      );
+      return <PromiseChat w={w} d={d} t={t} os={os} />;
     case 'waReminder':
-      return <WaShell t={t} title={shop} sub={t('wa_biz')}>{reminder}</WaShell>;
+      return <WaShell t={t} os={os} title={shop} sub={t('wa_biz')}>{reminder}</WaShell>;
     case 'waNewDate':
       return (
-        <WaShell t={t} title={shop} sub={t('wa_biz')}>
+        <WaShell t={t} os={os} title={shop} sub={t('wa_biz')}>
           {reminder}
           <Bubble out time="7:05 pm" ticks="blue">{t('wa_more_time')}</Bubble>
           <Bubble>{t('wa_new_date', { date: t.date(s.due) })}</Bubble>
@@ -120,14 +151,14 @@ export function BuyerSmart({ w, d, t }) {
       );
     case 'waPaid':
       return (
-        <WaShell t={t} title={shop} sub={t('wa_biz')}>
+        <WaShell t={t} os={os} title={shop} sub={t('wa_biz')}>
           {reminder}
           <Bubble><b>{t('wa_paid', { amount: rupees(1840), shop, total: owes })}</b></Bubble>
         </WaShell>
       );
     case 'waReminder2':
       return (
-        <WaShell t={t} title={shop} sub={t('wa_biz')}>
+        <WaShell t={t} os={os} title={shop} sub={t('wa_biz')}>
           <Chip>{t.date('2027-01-31')} · 7:00 pm</Chip>
           <Bubble>{t('wa_remind', { name, amount: owes, shop, date: t.date('2027-01-31') })}<div className="btime">{t('wa_seen')}</div></Bubble>
           <Chip>{t.date('2027-02-02')} · 7:00 pm</Chip>
@@ -136,7 +167,7 @@ export function BuyerSmart({ w, d, t }) {
       );
     case 'waAskMore':
       return (
-        <WaShell t={t} title={shop} sub={t('wa_biz')}>
+        <WaShell t={t} os={os} title={shop} sub={t('wa_biz')}>
           <Chip>{t.date('2027-02-03')} · 11:20 am</Chip>
           <Bubble out time="11:20 am" ticks="blue">{t('wa_add', { shop, amount: '₹350' })}</Bubble>
           <Bubble>{t('wa_wait_ok')}</Bubble>
@@ -146,7 +177,7 @@ export function BuyerSmart({ w, d, t }) {
       );
     case 'waDist':
       return (
-        <WaShell t={t} title={t('dist')} sub={t('wa_biz')} color="#1F6E5E">
+        <WaShell t={t} os={os} title={t('dist')} sub={t('wa_biz')} color="#1F6E5E">
           <Chip>{t.date('2027-02-01')} · 10:15 am</Chip>
           <Bubble>{t('wa_dist', { dist: t('dist') })}</Bubble>
         </WaShell>
@@ -240,7 +271,7 @@ export function BuyerKeypad({ w, d, t }) {
     body = (
       <>
         <div className="lcd-head"><span>{t('sms_inbox')} · UDHRPY</span><span>10:05</span></div>
-        <div className="lcd-text">{t('sms_entry', { shop, amount: rupees(150), date: t.date(r.due), total: rupees(Math.max(r.owes, 150)) })}</div>
+        <div className="lcd-text flash" key="sms-entry">{t('sms_entry', { shop, amount: rupees(150), date: t.date(r.due), total: rupees(Math.max(r.owes, 150)) })}</div>
       </>
     );
     left = r.owes > 0 ? t('sms_pay') : ''; onLeft = () => r.owes > 0 && d({ type: 'buyer', screen: 'ussd' });

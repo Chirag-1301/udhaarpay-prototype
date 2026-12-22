@@ -29,6 +29,7 @@ export default function App() {
   const [shopLang, setShopLang] = useState('en');
   const [buyerLang, setBuyerLang] = useState('en');
   const [device, setDevice] = useState('ios');
+  const [buyerOs, setBuyerOs] = useState('ios');
   const [explore, setExplore] = useState(false);
   const [sound, setSound] = useState(true);
   const [step, setStep] = useState(0);
@@ -41,7 +42,7 @@ export default function App() {
   const goStep = useCallback((i) => {
     const n = Math.max(0, Math.min(STEPS.length - 1, i));
     setStep(n);
-    d({ type: 'set', world: worldAt(n) });
+    d({ type: 'set', world: { ...worldAt(n), stamp: Date.now() } });
   }, []);
 
   // changing the site language also changes the apps, so a reviewer only needs one switch
@@ -82,15 +83,30 @@ export default function App() {
     <section className="col buyer" aria-label={buyerName}>
       <div className="col-label">{buyerName}</div>
       <div className="controls">
-        <div className="seg" role="group" aria-label="Buyer phone">
-          <button className={smart ? 'on' : ''} onClick={() => d({ type: 'buyer', device: 'smart', screen: 'home' })}>{ts('dev_smart')}</button>
-          <button className={!smart ? 'on' : ''} onClick={() => d({ type: 'buyer', device: 'keypad', screen: 'smsEntry' })}>{ts('dev_keypad')}</button>
-        </div>
+        <label className="select">
+          <span className="sr">Buyer phone</span>
+          <select aria-label="Buyer phone" value={smart ? buyerOs : 'keypad'} onChange={(e) => {
+            const v = e.target.value;
+            if (v === 'keypad') { d({ type: 'buyer', device: 'keypad' }); return; }
+            setBuyerOs(v);
+            if (!smart) d({ type: 'buyer', device: 'smart', screen: 'home' });
+          }}>
+            <optgroup label={ts('dev_smart') + ' · WhatsApp'}>
+              <option value="ios">{ts('dev_ios')} · WhatsApp</option>
+              <option value="android">{ts('dev_android')} · WhatsApp</option>
+            </optgroup>
+            <optgroup label={ts('dev_keypad') + ' · SMS'}>
+              <option value="keypad">{ts('dev_keypad')} · SMS</option>
+            </optgroup>
+          </select>
+        </label>
         <LangSelect value={buyerLang} onChange={setBuyerLang} label={ts('msg_lang')} />
       </div>
       <div className="device-wrap" lang={buyerLang}>
         {smart ? (
-          <IPhone bg="#EFE7DD"><BuyerSmart w={w} d={d} t={tb} /></IPhone>
+          buyerOs === 'android'
+            ? <AndroidPhone bg="#EFE7DD"><BuyerSmart w={w} d={d} t={tb} os="android" /></AndroidPhone>
+            : <IPhone bg="#EFE7DD"><BuyerSmart w={w} d={d} t={tb} os="ios" /></IPhone>
         ) : (
           <KeypadPhone softLeft={kp.left} softRight={kp.right} onLeft={kp.onLeft} onRight={kp.onRight}>{kp.body}</KeypadPhone>
         )}
@@ -127,6 +143,7 @@ export default function App() {
       <div className="story-sec">{ts('step_of', { section: ts(SECTIONS[sec]), n: step + 1, total: STEPS.length })}</div>
       <h1>{ts('st' + (step + 1) + '_t')}</h1>
       <p>{ts('st' + (step + 1) + '_b')}</p>
+      {!smart && step !== 6 && <p className="kp-note"><Icon name="phone" size={15} />{ts('kp_note')}</p>}
       <div className="progress"><div style={{ width: ((step + 1) / STEPS.length) * 100 + '%' }} /></div>
       <div className="story-btns">
         <button className="btn-ghost" onClick={() => goStep(step - 1)} disabled={step === 0}>← {ts('back')}</button>

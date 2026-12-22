@@ -1,5 +1,7 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Icon, Avatar, Toast } from '../components/Frames.jsx';
+import usePhases from '../components/usePhases.js';
+import OnboardChat from './OnboardChat.jsx';
 import { rupees, LANGS, bcpOf } from '../i18n/index.js';
 import { totals } from '../world.js';
 import { planItems, owingSorted, initial, LETTER_COLORS, Checkout } from './Shared.jsx';
@@ -19,6 +21,39 @@ const Listen = ({ t, text }) => (
   <button className="l-listen" onClick={() => speak(text, bcpOf(t.code))}><Icon name="speaker" size={24} />{t('lite_listen')}</button>
 );
 
+// Ramesh records credit for Raju, who has a keypad phone. Big date buttons instead of a calendar.
+const LITE_TIMES = [550, 800, 1050, 1750, 2450, 2700];
+const LITE_DATES = ['2027-01-31', '2027-02-05', '2027-02-15'];
+
+function LiteAdd({ w, d, t, go }) {
+  const auto = w.auto === 'onBehalf' && !w.rajuSaved;
+  const ph = usePhases(LITE_TIMES, 'lite:' + (w.stamp || 0), auto);
+  const [date, setDate] = useState(null);
+  useEffect(() => {
+    if (auto && ph === LITE_TIMES.length) d({ type: 'saveRaju', date: '2027-02-05' });
+  }, [auto, ph]); // eslint-disable-line react-hooks/exhaustive-deps
+  const amount = auto ? '150'.slice(0, Math.min(3, ph)) : '150';
+  const chosen = w.rajuSaved ? w.cust.raju.due : auto ? (ph >= 4 ? '2027-02-05' : null) : date;
+  return (
+    <>
+      <BackBtn t={t} onClick={() => go('today')} />
+      <h2 className="l-h">{t('lite_for_whom')}</h2>
+      <div className="l-pick"><Avatar letter={initial(t, 'raju')} color={LETTER_COLORS.raju} size={46} /><b>{t.who('raju')}</b><span className="l-pick-sub">{t('dev_keypad')}</span></div>
+      <h2 className="l-h">{t('lite_how_much')}</h2>
+      <div className="l-entry">₹{amount}{auto && ph < 3 && <span className="caret" />}</div>
+      <h2 className="l-h">{t('lite_by_when')}</h2>
+      <div className="l-dates">
+        {LITE_DATES.map((iso) => (
+          <button key={iso} className={'l-date' + (chosen === iso ? ' on' : '')} disabled={w.rajuSaved} onClick={() => setDate(iso)}>{t.date(iso)}</button>
+        ))}
+      </div>
+      {w.rajuSaved ? <div className="l-done"><Icon name="check" size={28} color="#0F7A45" width={3} />{t('saved_sms', { name: t.who('raju') })}</div>
+        : <button className={'l-yes' + (auto && ph === 5 ? ' press' : '')} onClick={() => d({ type: 'saveRaju', date: chosen || '2027-02-05' })}><Icon name="check" size={30} color="#fff" width={3} />{t('lite_save')}</button>}
+      <Listen t={t} text={t('add_sms_note', { name: t.who('raju') })} />
+    </>
+  );
+}
+
 export default function LiteApp({ w, d, t, setLang }) {
   const [confirm, setConfirm] = useState(null);
   const [sent, setSent] = useState({});
@@ -26,42 +61,7 @@ export default function LiteApp({ w, d, t, setLang }) {
   const go = (screen, cust) => { setConfirm(null); d({ type: 'shop', screen, cust }); };
   let view;
 
-  if (w.shop === 'onboard') {
-    if (w.obStep === 'lang') {
-      view = (
-        <>
-          <h2 className="l-h">{t('ob_lang_t')}</h2>
-          <div className="l-langs">
-            {LANGS.map((l) => (
-              <button key={l.code} lang={l.code} className={'l-lang' + (t.code === l.code ? ' on' : '')} onClick={() => setLang(l.code)}>{l.label}</button>
-            ))}
-          </div>
-          <button className="l-yes" onClick={() => d({ type: 'ob', step: 'wa' })}>{t('continue')}</button>
-        </>
-      );
-    } else if (w.obStep === 'wa' || w.obStep === 'conn' || w.obStep === 'reg') {
-      view = (
-        <>
-          <h2 className="l-h">{t('ob_wa_t')}</h2>
-          <button className="l-choice" onClick={() => d({ type: 'ob', step: 'plan', mode: 'business' })}><b>{t('wa_business')}</b><span className="tag good">{t('free')}</span></button>
-          <button className="l-choice" onClick={() => d({ type: 'ob', step: 'plan', mode: 'regular' })}><b>{t('wa_regular')}</b><span className="tag blue">{t('per_month')}</span></button>
-          <div className="l-note">{t('ob_tip')}</div>
-          <Listen t={t} text={t('ob_wa_t')} />
-        </>
-      );
-    } else {
-      const reg = w.waMode === 'regular';
-      view = (
-        <>
-          <h2 className="l-h">{t('ob_plan_t')}</h2>
-          <div className="l-card"><div>{t('wa_reminders')}</div><div className="l-amt">{reg ? t('per_month') : t('free')}</div>{reg && <div className="l-sub">{t('first_month_free')}</div>}</div>
-          <div className="l-card"><div>{t('pl_book')}, {t('pl_sb')}, {t('pl_sms')}</div><div className="l-amt good">{t('included')}</div></div>
-          <button className="l-yes" onClick={() => d({ type: 'obDone' })}><Icon name="check" size={30} color="#fff" width={3} />{t('ob_start')}</button>
-        </>
-      );
-    }
-    return <div className="app-lite" lang={t.code}>{view}</div>;
-  }
+  if (w.shop === 'onboard') return <OnboardChat p="lite" w={w} d={d} t={t} setLang={setLang} />;
 
   if (confirm) {
     const c = w.cust[confirm];
@@ -166,20 +166,7 @@ export default function LiteApp({ w, d, t, setLang }) {
       }
     // falls through
     case 'addCredit':
-      if (w.shop === 'addCredit') {
-        view = (
-          <>
-            <BackBtn t={t} onClick={() => go('today')} />
-            <h2 className="l-h">{t('lite_for_whom')}</h2>
-            <div className="l-pick"><Avatar letter={initial(t, 'raju')} color={LETTER_COLORS.raju} size={46} /><b>{t.who('raju')}</b></div>
-            <h2 className="l-h">{t('lite_how_much')}</h2>
-            <div className="l-entry">₹150</div>
-            {w.rajuSaved ? <div className="l-done"><Icon name="check" size={28} color="#0F7A45" width={3} />{t('saved_sms', { name: t.who('raju') })}</div>
-              : <button className="l-yes" onClick={() => d({ type: 'saveRaju' })}><Icon name="check" size={30} color="#fff" width={3} />{t('lite_save')}</button>}
-          </>
-        );
-        break;
-      }
+      if (w.shop === 'addCredit') { view = <LiteAdd w={w} d={d} t={t} go={go} />; break; }
     // falls through
     case 'checkout':
       if (w.shop === 'checkout') { view = <div className="web-in-phone"><Checkout w={w} d={d} t={t} compact /></div>; break; }

@@ -27,6 +27,8 @@ const P = {
   card: 'M3 6h18v12H3zM3 10h18',
   chart: 'M4 20V10M10 20V4M16 20v-7M22 20H2',
   play: 'M8 5l11 7-11 7z',
+  send: 'M4 12L20 4l-5 16-3-6.5zM12 13.5L20 4',
+  calendar: 'M4 6h16v14H4zM4 10h16M8 3v4M16 3v4',
 };
 
 export function Icon({ name, size = 22, color = 'currentColor', width = 2, fill = 'none', style }) {
