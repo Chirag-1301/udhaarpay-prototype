@@ -24,7 +24,7 @@ export default {
   coming_soon: 'Coming soon',
 
   // story
-  st1_t: 'Ramesh sets up UdhaarPay in a chat', st1_b: 'The Razorpay app sets him up in a chat, in his language. PAN and bank checks appear as cards: tap a field to fill in sample details, then submit.',
+  st1_t: 'Ramesh sets up UdhaarPay in a chat', st1_b: 'The Razorpay app walks him through it in his language. Checks like his mobile number, PAN and bank account pop up as cards in the chat.',
   st2_t: 'He connects WhatsApp and picks a plan', st2_b: 'WhatsApp Business links his own number, and reminders are free. With regular WhatsApp, reminders cost ₹49 a month.',
   st3_t: 'Sunita wants to pay at month-end', st3_b: 'She buys groceries worth ₹280 and asks Ramesh to add it to her tab. No notebook needed.',
   st4_t: 'She scans the brown UdhaarPay QR', st4_b: 'Her phone camera reads it and opens WhatsApp. No app to install, no login.',
@@ -173,7 +173,7 @@ export default {
   ob_chat_sub: 'Razorpay · step {n} of 4',
   ob_tap_hint: 'Tap an option above to continue',
   ob_c_hello: 'Namaste! Let\'s set up UdhaarPay for your shop. It takes about 2 minutes.',
-  ob_c_phone: 'First, your mobile number. We\'ll send a code by SMS to check it.',
+  ob_c_phone: 'First, your mobile number. We\'ve sent a 6-digit code by SMS.',
   otp_title: 'Verify mobile number',
   otp_auto: 'Code read from SMS',
   otp_btn: 'Verify',
