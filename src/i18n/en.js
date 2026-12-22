@@ -316,6 +316,7 @@ export default {
   tour14: 'She wants ₹250 more. Choose any answer.',
   tour15: 'Ramesh lowers his approval limit to ₹500. Tap Next.',
   tour16: 'That\'s the full story. Tap Restart to watch it again.',
+  tour_watch: 'Watch',
   tour_label: 'Next step',
   tour_hide: 'Hide tips',
   tour_show: 'Show tips',

@@ -36,7 +36,8 @@ export default function App() {
   const [sound, setSound] = useState(true);
   const [step, setStep] = useState(0);
   const [tour, setTour] = useState(true); // guided tips: highlight what to click, blur the rest
-  const [handoff, setHandoff] = useState(false); // scene that moves the story from Ramesh's phone to Sunita's
+  const [handoff, setHandoff] = useState(false);
+  const [tourWait, setTourWait] = useState(false); // the tour is waiting for something to finish playing // scene that moves the story from Ramesh's phone to Sunita's
   const prevStep = useRef(0);
   const [w, d] = useReducer(reducer, null, () => worldAt(0));
 
@@ -63,12 +64,13 @@ export default function App() {
     const onKey = (e) => {
       const tag = (e.target.tagName || '').toLowerCase();
       if (tag === 'input' || tag === 'select' || tag === 'textarea' || explore) return;
+      if (tour && tourWait) return; // don't let the arrow keys skip past something still playing
       if (e.key === 'ArrowRight') goStep(step + 1);
       if (e.key === 'ArrowLeft') goStep(step - 1);
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [step, explore, goStep]);
+  }, [step, explore, goStep, tour, tourWait]);
 
   useEffect(() => {
     if (!w.toast) return;
@@ -206,7 +208,7 @@ export default function App() {
   );
 
   return (
-    <div className={'app' + (touring ? ' tour ' + TOUR[step].focus.map((f) => 'tf-' + f).join(' ') : '')}>
+    <div className={'app' + (touring ? ' tour ' + TOUR[step].focus.map((f) => 'tf-' + f).join(' ') + (tourWait ? ' tour-wait' : '') : '')}>
       <header lang={siteLang}>
         <div className="top"><div className="top-row">
         <div className="brand">
@@ -259,7 +261,7 @@ export default function App() {
           </section>
         </main>
       )}
-      {touring && <Tour step={step} cfg={TOUR[step]} w={w} ts={ts} onAdvance={tourAdvance} onHide={() => setTour(false)} />}
+      {touring && <Tour step={step} cfg={TOUR[step]} w={w} ts={ts} onAdvance={tourAdvance} onHide={() => setTour(false)} onWait={setTourWait} />}
       {handoff && <Handoff ts={ts} onDone={() => setHandoff(false)} />}
       <Analytics />
     </div>

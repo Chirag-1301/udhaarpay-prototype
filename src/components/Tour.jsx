@@ -10,8 +10,8 @@ export const TOUR = [
   { focus: ['buyer'], targets: ['camera'], hint: 'tour3', advance: 'soft' },
   { focus: ['buyer'], targets: ['open-wa'], hint: 'tour4', advance: 'soft' },
   { focus: ['buyer'], targets: ['date-choices'], hint: 'tour5', wait: 9000, done: (w) => w.buyer === 'waRecorded', then: () => 'soft' },
-  { focus: ['buyer', 'shop'], targets: ['next'], hint: 'tour6' },
-  { focus: ['buyer', 'shop'], targets: ['next'], hint: 'tour7' },
+  { focus: ['buyer', 'shop'], targets: ['next'], hint: 'tour6', hold: 4000 },
+  { focus: ['buyer', 'shop'], targets: ['next'], hint: 'tour7', hold: 5400 },
   { focus: ['shop'], targets: ['see-plan'], hint: 'tour8', advance: 'soft' },
   { focus: ['shop'], targets: ['plan-choices', 'approve-plan'], hint: 'tour9', done: (w) => w.planApproved, then: () => 'soft' },
   { focus: ['shop'], targets: ['next'], hint: 'tour10' },
@@ -36,14 +36,15 @@ function findTarget(id) {
   return null;
 }
 
-export default function Tour({ step, cfg, w, ts, onAdvance, onHide }) {
+export default function Tour({ step, cfg, w, ts, onAdvance, onHide, onWait }) {
   const [box, setBox] = useState(null);
+  const [moving, setMoving] = useState(false); // a choice or click was made and the next step is loading
   const [toNext, setToNext] = useState(false); // a choice was made that the story doesn't follow: point at Next
   const started = useRef(Date.now());
   const scrolledTo = useRef(null);
   const busy = useRef(false);
 
-  useEffect(() => { started.current = Date.now(); busy.current = false; scrolledTo.current = null; setToNext(false); }, [step]);
+  useEffect(() => { started.current = Date.now(); busy.current = false; scrolledTo.current = null; setToNext(false); setMoving(false); }, [step]);
   const wanted = toNext ? ['next'] : cfg.targets;
 
   // choice steps: any option counts; move on once the world shows the choice
@@ -52,7 +53,7 @@ export default function Tour({ step, cfg, w, ts, onAdvance, onHide }) {
     if (!choiceMade || busy.current || toNext) return;
     const how = cfg.then ? cfg.then(w) : 'soft';
     if (how === 'next') { setToNext(true); return; }
-    busy.current = true;
+    busy.current = true; setMoving(true);
     const tm = setTimeout(() => onAdvance(how), 1100);
     return () => clearTimeout(tm);
   }, [choiceMade]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -62,8 +63,9 @@ export default function Tour({ step, cfg, w, ts, onAdvance, onHide }) {
     let timer; let last = '';
     const tick = () => {
       let id = null; let el = null;
-      for (const cand of wanted) { const e = findTarget(cand); if (e) { id = cand; el = e; break; } }
-      if (!el && Date.now() - started.current > (cfg.wait || 2500)) { id = 'next'; el = findTarget('next'); }
+      const held = cfg.hold && !toNext && Date.now() - started.current < cfg.hold; // something is still playing out
+      if (!held) for (const cand of wanted) { const e = findTarget(cand); if (e) { id = cand; el = e; break; } }
+      if (!el && !held && Date.now() - started.current > (cfg.wait || 2500)) { id = 'next'; el = findTarget('next'); }
       let next = null;
       if (el) {
         if (scrolledTo.current !== el) {
@@ -92,12 +94,17 @@ export default function Tour({ step, cfg, w, ts, onAdvance, onHide }) {
     const onClick = (e) => {
       if (!boxId || boxId === 'next' || busy.current) return;
       if (!e.target.closest || !e.target.closest('[data-tour="' + boxId + '"]')) return;
-      busy.current = true;
+      busy.current = true; setMoving(true);
       setTimeout(() => onAdvance(cfg.advance || 'soft'), 750);
     };
     document.addEventListener('click', onClick, true);
     return () => document.removeEventListener('click', onClick, true);
   }, [boxId, cfg, onAdvance]);
+
+  // while something plays out (or the next step loads), the app dims its buttons so a stray click can't break the flow
+  const waiting = !box || !box.id || moving;
+  useEffect(() => { onWait && onWait(waiting); }, [waiting]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => () => { onWait && onWait(false); }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   if (!box) return null;
   const vw = window.innerWidth; const vh = window.innerHeight;
@@ -111,12 +118,14 @@ export default function Tour({ step, cfg, w, ts, onAdvance, onHide }) {
     side = 'none'; left = Math.min(vw - TIP_W - 12, Math.max(12, box.x + box.w / 2 - TIP_W / 2)); top = box.y - 104;
   }
   top = Math.min(vh - 150, Math.max(12, top));
+  const ring = { left: box.x - 6, top: box.y - 6, width: box.w + 12, height: box.h + 12 };
   const hint = toNext ? cfg.hintNext : (cfg.hintFor && cfg.hintFor[box.id]) || cfg.hint;
   return (
     <>
-      {box.id && <div className="tour-ring" style={{ left: box.x - 6, top: box.y - 6, width: box.w + 12, height: box.h + 12 }} aria-hidden="true" />}
-      <div className={'tour-tip ' + side} style={{ left, top, width: TIP_W }} role="status" aria-live="polite">
-        <div className="tt-lab">{ts('tour_label')} · {step + 1}/{TOUR.length}</div>
+      {box.id && !moving && <div className="tour-dim" style={ring} aria-hidden="true" />}
+      {box.id && !moving && <div className="tour-ring" style={ring} aria-hidden="true"><i /><i /><i /></div>}
+      <div className={'tour-tip ' + side + (waiting ? ' waiting' : '')} style={{ left, top, width: TIP_W }} role="status" aria-live="polite">
+        <div className="tt-lab">{waiting ? <>{ts('tour_watch')}<span className="tt-dots"><i /><i /><i /></span></> : ts('tour_label')} · {step + 1}/{TOUR.length}</div>
         <div className="tt-text">{ts(hint)}</div>
         <button className="tt-hide" onClick={onHide}>{ts('tour_hide')}</button>
       </div>

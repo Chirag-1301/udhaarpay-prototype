@@ -662,12 +662,27 @@ button.obc-field { text-align: left; font: inherit; color: inherit; background: 
 .app.tour:not(.tf-shop) .col.shop .device-wrap,
 .app.tour:not(.tf-shop) .webcol .browser,
 .app.tour:not(.tf-mid) .cs-card { filter: blur(3px) saturate(.6); opacity: .5; }
-.tour-ring { position: fixed; z-index: 900; pointer-events: none; border: 3px solid #3395FF; border-radius: 12px;
-  transition: left .25s ease, top .25s ease, width .25s ease, height .25s ease; animation: tourPulse 1.5s ease-in-out infinite; }
-@keyframes tourPulse {
-  0%, 100% { box-shadow: 0 0 0 3px rgba(51,149,255,.35), 0 0 0 200vmax rgba(7,38,84,.14); }
-  50% { box-shadow: 0 0 0 10px rgba(51,149,255,.1), 0 0 0 200vmax rgba(7,38,84,.14); }
-}
+.tour-dim { position: fixed; z-index: 899; pointer-events: none; border-radius: 12px; box-shadow: 0 0 0 200vmax rgba(7,38,84,.14);
+  transition: left .25s ease, top .25s ease, width .25s ease, height .25s ease; }
+/* the button to press: a ring that beats and cycles through three colours (opacity and transform only, so it stays on the compositor) */
+.tour-ring { position: fixed; z-index: 900; pointer-events: none; border-radius: 12px;
+  transition: left .25s ease, top .25s ease, width .25s ease, height .25s ease; }
+.tour-ring i { position: absolute; inset: 0; border-radius: inherit; border: 3px solid; opacity: 0; will-change: opacity, transform;
+  animation: tourHue 2.4s linear infinite, tourBeat .8s ease-in-out infinite; }
+.tour-ring i:nth-child(1) { border-color: #3395FF; box-shadow: 0 0 0 4px rgba(51,149,255,.25), 0 0 18px rgba(51,149,255,.6); }
+.tour-ring i:nth-child(2) { border-color: #12B76A; box-shadow: 0 0 0 4px rgba(18,183,106,.25), 0 0 18px rgba(18,183,106,.6); animation-delay: .8s, 0s; }
+.tour-ring i:nth-child(3) { border-color: #F79009; box-shadow: 0 0 0 4px rgba(247,144,9,.25), 0 0 18px rgba(247,144,9,.6); animation-delay: 1.6s, 0s; }
+@keyframes tourHue { 0% { opacity: 0; } 6% { opacity: 1; } 33.3% { opacity: 1; } 40% { opacity: 0; } 100% { opacity: 0; } }
+@keyframes tourBeat { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.045); } }
+/* waiting: buttons dim and stop taking clicks until the scene in front of you has played out */
+.app.tour-wait .story-btns button, .app.tour-wait .sections .pill { opacity: .35; filter: saturate(.3); pointer-events: none; transition: opacity .25s ease; }
+.app.tour-wait .story-btns, .app.tour-wait .device-wrap, .app.tour-wait .browser { cursor: progress; }
+.app.tour-wait .device-wrap > *, .app.tour-wait .browser > * { pointer-events: none; }
+.tour-tip.waiting { background: #22385E; }
+.tt-dots { display: inline-flex; gap: 3px; margin-left: 5px; vertical-align: middle; }
+.tt-dots i { width: 4px; height: 4px; border-radius: 50%; background: #8CC3FF; animation: ttDot 1.2s ease-in-out infinite; }
+.tt-dots i:nth-child(2) { animation-delay: .2s; } .tt-dots i:nth-child(3) { animation-delay: .4s; }
+@keyframes ttDot { 0%, 100% { opacity: .25; transform: translateY(0); } 40% { opacity: 1; transform: translateY(-2px); } }
 .tour-tip { position: fixed; z-index: 901; background: #072654; color: #fff; border-radius: 12px; padding: 12px 14px 10px;
   box-shadow: 0 12px 32px rgba(7,38,84,.35); transition: left .25s ease, top .25s ease; }
 .tour-tip::before { content: ''; position: absolute; width: 12px; height: 12px; background: #072654; transform: rotate(45deg); }
@@ -679,7 +694,7 @@ button.obc-field { text-align: left; font: inherit; color: inherit; background: 
 .tt-text { font-size: 14.5px; line-height: 1.45; }
 .tt-hide { background: none; border: 0; padding: 0; margin-top: 8px; color: #B9D9FF; font-size: 12.5px; text-decoration: underline; cursor: pointer; }
 .tips-link { display: block; margin: 10px auto 0; background: none; border: 0; color: #3395FF; font-size: 13px; text-decoration: underline; cursor: pointer; }
-@media (prefers-reduced-motion: reduce) { .tour-ring { animation: none; box-shadow: 0 0 0 4px rgba(51,149,255,.35), 0 0 0 200vmax rgba(7,38,84,.14); } }
+@media (prefers-reduced-motion: reduce) { .tour-ring i { animation: none; } .tour-ring i:nth-child(1) { opacity: 1; } .tt-dots i { animation: none; opacity: .8; } }
 
 /* ---------- handoff scene: Ramesh's counter, then Sunita's phone ---------- */
 .ho { position: fixed; inset: 0; z-index: 1000; }
