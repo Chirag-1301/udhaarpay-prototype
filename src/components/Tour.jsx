@@ -93,7 +93,8 @@ export default function Tour({ step, cfg, ts, onAdvance, onHide }) {
     else if (box.x - 20 - TIP_W > 0) { side = 'left'; left = box.x - 20 - TIP_W; top = box.y + box.h / 2 - 44; }
     else { side = 'below'; left = Math.min(vw - TIP_W - 12, Math.max(12, box.x + box.w / 2 - TIP_W / 2)); top = box.y + box.h + 16; }
   } else {
-    side = 'none'; left = Math.min(vw - TIP_W - 12, Math.max(12, box.x + box.w / 2 - TIP_W / 2)); top = box.y + 70;
+    // nothing to click yet: sit over the (blurred) controls above the device, so the screen being watched stays visible
+    side = 'none'; left = Math.min(vw - TIP_W - 12, Math.max(12, box.x + box.w / 2 - TIP_W / 2)); top = box.y - 104;
   }
   top = Math.min(vh - 150, Math.max(12, top));
   const hint = idx > 0 && cfg.hint2 ? cfg.hint2 : cfg.hint;
