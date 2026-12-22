@@ -196,9 +196,9 @@ export const SECTIONS = ['sec_setup', 'sec_buyer', 'sec_shop', 'sec_ai', 'sec_de
 export const STEPS = [
   // setup is a chat: step 1 plays language, mobile OTP, PAN, bank and shop; step 2 WhatsApp, plan and QR
   { sec: 0, apply: (w) => { w.day = SETUP_DAY; w.clock = '10:30'; w.onboarded = false; w.shop = 'onboard'; w.buyer = 'home'; w.obTurn = 0; w.obTarget = 5; w.auto = 'ob'; w.waMode = 'business'; } },
-  { sec: 0, apply: (w) => { w.shop = 'onboard'; w.obTurn = 5; w.obTarget = 8; w.auto = 'ob'; w.waMode = 'business'; } },
+  { sec: 0, apply: (w) => { w.shop = 'onboard'; w.obTurn = 5; w.obTarget = 7; w.auto = 'ob'; w.waMode = 'business'; } },
   // 18 Jan, 7:30 pm at the counter. The day's earlier credit is already in the book.
-  { sec: 1, apply: (w) => { w.day = DAY1; w.clock = '7:30'; w.onboarded = true; w.obTurn = 8; w.auto = null; w.shop = 'today'; w.buyer = 'home'; w.entries = toEntries(ENTRIES_18); } },
+  { sec: 1, apply: (w) => { w.day = DAY1; w.clock = '7:30'; w.onboarded = true; w.obTurn = 7; w.auto = null; w.shop = 'today'; w.buyer = 'home'; w.entries = toEntries(ENTRIES_18); } },
   { sec: 1, apply: (w) => { w.buyer = 'camera'; w.clock = '7:31'; } },
   { sec: 1, apply: (w) => { w.buyer = 'waPromise'; } },
   { sec: 2, apply: (w) => { addCredit(w, 'sunita', 280, { time: '19:31', due: '2027-01-31', src: 'soundbox' }); w.buyerDate = '2027-01-31'; w.buyer = 'waRecorded'; w.shop = 'today'; w.clock = '7:32'; announce(w, 'promise', 280, '2027-01-31'); } },
@@ -331,9 +331,8 @@ export function reducer(state, a) {
     case 'limit': w.limit = a.value; break;
     case 'autoSend': w.autoSend = a.value ?? !w.autoSend; break;
     case 'sbMode': w.sbMode = a.value; break;
-    case 'ob': w.obTurn = a.step === 'wa' ? 5 : 0; w.obTarget = 0; w.auto = null; w.shop = 'onboard'; w.onboarded = false; if (a.mode) w.waMode = a.mode; break;
-    case 'obNext': w.obTurn = Math.min(8, (w.obTurn || 0) + 1); if (a.mode) w.waMode = a.mode; break;
-    case 'obMode': w.waMode = a.mode; break;
+    case 'ob': w.obTurn = a.step === 'wa' ? 5 : 0; w.obTarget = 0; w.auto = null; w.shop = 'onboard'; w.onboarded = false; break;
+    case 'obNext': w.obTurn = Math.min(7, (w.obTurn || 0) + 1); break;
     case 'obDone': w.onboarded = true; w.shop = 'today'; w.auto = null; break;
     case 'saveRaju':
       saveRaju(w, a.date); w.flashback = w.flashback || null;

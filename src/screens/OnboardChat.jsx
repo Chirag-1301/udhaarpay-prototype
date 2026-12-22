@@ -9,8 +9,9 @@ import { QrArt } from './Buyer.jsx';
 // there is no text box, and each check (mobile, PAN, bank, WhatsApp, plan) arrives as a card
 // in the chat when it is needed. In the story the cards fill themselves in; a tap does the same.
 
-export const OB_TURNS = ['lang', 'phone', 'pan', 'bank', 'shop', 'wa', 'link', 'plan', 'qr'];
-const STAGE = { lang: 1, phone: 1, pan: 1, bank: 1, shop: 1, wa: 2, link: 2, plan: 3, qr: 4 };
+// Pilot: WhatsApp Business only, so there is no WhatsApp choice, just the connect step
+export const OB_TURNS = ['lang', 'phone', 'pan', 'bank', 'shop', 'link', 'plan', 'qr'];
+const STAGE = { lang: 1, phone: 1, pan: 1, bank: 1, shop: 1, link: 2, plan: 3, qr: 4 };
 const PHONE = '+91 98450 12041';
 const PAN = 'AKXPK4412R';
 const PAN_NAME = 'RAMESH KUMAR';
@@ -128,23 +129,6 @@ function ShopCard({ t, auto, onDone }) {
   );
 }
 
-function WaCard({ t, w, auto, onDone }) {
-  const ph = useScript(slow([700, 1100]), auto, () => onDone({ mode: 'business' }), 'wa');
-  return (
-    <div className="obc-choices">
-      <button className={'wa-choice' + (auto && ph >= 1 ? ' on press' : '')} onClick={() => onDone({ mode: 'business' })}>
-        <div className="row"><span className="wab">B</span><b className="grow">{t('wa_business')}</b><span className="tag good">{t('free')}</span></div>
-        <div className="muted small">{t('ob_biz_d')}</div>
-      </button>
-      <button className="wa-choice" onClick={() => onDone({ mode: 'regular' })}>
-        <div className="row"><span className="wab reg"><Icon name="chat" size={16} color="#fff" /></span><b className="grow">{t('wa_regular')}</b><span className="tag blue">{t('per_month')}</span></div>
-        <div className="muted small">{t('ob_reg_d')}</div>
-      </button>
-      <div className="muted small obc-note">{t('ob_check')}</div>
-    </div>
-  );
-}
-
 function ConnCard({ t, auto, onDone }) {
   const [go, setGo] = useState(false);
   const ph = useScript(slow([700, 900, 1900, 2500]), auto || go, onDone, 'conn');
@@ -152,6 +136,7 @@ function ConnCard({ t, auto, onDone }) {
     <Card title={t('ob_conn_t')} src={PHONE}>
       <ol className="obc-steps">{[1, 2, 3].map((i) => <li key={i}>{t('ob_conn_' + i)}</li>)}</ol>
       <div className="muted small">{t('ob_conn_13')}</div>
+      <div className="muted small obc-note">{t('ob_tip')}</div>
       {ph >= 3 ? <div className="obc-good"><Icon name="check" size={16} width={3} color="#0F7A45" />{t('conn_done')}</div>
         : ph >= 2 ? <div className="obc-checking"><span className="spin" />{t('conn_wait')}</div>
           : <Button press={ph === 1} onClick={() => setGo(true)}>{t('ob_conn_btn')}</Button>}
@@ -159,36 +144,18 @@ function ConnCard({ t, auto, onDone }) {
   );
 }
 
-function RegCard({ t, d, onDone }) {
-  return (
-    <Card title={t('ob_reg_t')}>
-      <div className="wa-preview">
-        <div className="wa-preview-head"><span className="wab sm">U</span><div><b>UdhaarPay</b><div className="small">{t('ob_reg_for', { shop: t('shop') })}</div></div></div>
-        <div className="bubble in">{t('wa_remind', { name: t.who('sunita'), amount: rupees(1840), shop: t('shop'), date: t.date('2027-01-31') })}</div>
-      </div>
-      <div className="row-between"><b className="big-amt">₹49</b><span className="tag amber">{t('first_month_free')}</span></div>
-      <div className="muted small">{t('ob_reg_cost')}</div>
-      <Button onClick={() => onDone()}>{t('ob_reg_btn')}</Button>
-      <Button kind="tonal" onClick={() => d({ type: 'obMode', mode: 'business' })}>{t('ob_switch_biz')}</Button>
-    </Card>
-  );
-}
-
 function PlanCard({ t, w, auto, onDone }) {
   const [go, setGo] = useState(false);
-  const reg = w.waMode === 'regular';
   const ph = useScript(slow([900, 1100, 1700]), auto || go, onDone, 'plan');
   const rows = [['pl_book', 'pl_book_s'], ['pl_sb', 'pl_sb_s'], ['pl_sms', 'pl_sms_s']];
   return (
     <Card title={t('ob_plan_t')}>
       <div className="obc-rows">
         {rows.map(([a, b]) => <div key={a} className="obc-row"><div className="grow"><div>{t(a)}</div><div className="muted small">{t(b)}</div></div><b className="good">{t('included')}</b></div>)}
-        <div className="obc-row hl"><div className="grow"><div>{t('wa_reminders')}</div><div className="muted small">{reg ? t('pl_wa_reg') : t('pl_wa_biz')}</div></div><b className={reg ? '' : 'good'}>{reg ? t('per_month') : t('free')}</b></div>
+        <div className="obc-row hl"><div className="grow"><div>{t('wa_reminders')}</div><div className="muted small">{t('pl_wa_biz')}</div></div><b className="good">{t('free')}</b></div>
       </div>
-      {reg && <div className="muted small">{t('pl_biz_note')}</div>}
-      <div className="totalbar"><div><div className="small">{t('today_lbl')}</div><b>₹0</b></div>{reg && <div style={{ textAlign: 'right' }}><div className="small">{t('from_date', { date: t.date('2027-02-22') })}</div><b>{t('per_month')}</b></div>}</div>
-      {ph >= 2 && reg ? <div className="obc-good"><Icon name="check" size={16} width={3} color="#0F7A45" />{t('autopay_done')}</div>
-        : <Button press={ph === 1} onClick={() => setGo(true)}>{reg ? t('setup_autopay') : t('plan_ok')}</Button>}
+      <div className="totalbar"><div><div className="small">{t('today_lbl')}</div><b>₹0</b></div></div>
+      <Button press={ph === 1} onClick={() => setGo(true)}>{t('plan_ok')}</Button>
       <div className="muted small center">{t('change_any')}</div>
     </Card>
   );
@@ -211,11 +178,10 @@ function QrCard({ t, w, d }) {
 
 function Turn({ id, p, w, d, t, active, showCard, auto, setLang }) {
   const next = (extra) => d({ type: 'obNext', ...(extra || {}) });
-  const reg = w.waMode === 'regular';
   const lang = LANGS.find((l) => l.code === t.code) || LANGS[0];
   const bot = {
     lang: ['ob_c_hello', 'ob_lang_t'], phone: ['ob_c_phone'], pan: ['ob_c_pan'], bank: ['ob_c_bank'], shop: ['ob_c_shop'],
-    wa: ['ob_wa_t', 'ob_wa_s'], link: reg ? ['ob_reg_s'] : ['ob_c_conn'], plan: ['ob_c_plan'], qr: ['ob_c_qr'],
+    link: ['ob_c_conn'], plan: ['ob_c_plan'], qr: ['ob_c_qr'],
   }[id];
   let card = null; let reply = null;
   if (id === 'lang') { card = active && <LangCard t={t} auto={auto} onDone={next} setLang={setLang} />; reply = !active && <Me>{lang.label}</Me>; }
@@ -223,12 +189,8 @@ function Turn({ id, p, w, d, t, active, showCard, auto, setLang }) {
   if (id === 'pan') card = active ? <PanCard t={t} auto={auto} onDone={next} /> : <Done title={t('pan_done')} value={PAN_NAME + ' · ' + PAN.slice(0, 2) + '••••' + PAN.slice(-4)} />;
   if (id === 'bank') card = active ? <BankCard t={t} auto={auto} onDone={next} /> : <Done title={t('bank_done')} value={t('bank_acct')} />;
   if (id === 'shop') { card = active && <ShopCard t={t} auto={auto} onDone={next} />; reply = !active && <Me>{t('shop_yes')}</Me>; }
-  if (id === 'wa') { card = active && <WaCard t={t} w={w} auto={auto} onDone={next} />; reply = !active && <Me>{reg ? t('wa_regular') : t('wa_business')}</Me>; }
-  if (id === 'link') {
-    if (reg) card = active ? <RegCard t={t} d={d} onDone={next} /> : <Done title={t('wa_regular')} value={t('per_month') + ' · ' + t('first_month_free')} />;
-    else card = active ? <ConnCard t={t} auto={auto} onDone={next} /> : <Done title={t('conn_done')} value={PHONE} />;
-  }
-  if (id === 'plan') card = active ? <PlanCard t={t} w={w} auto={auto} onDone={next} /> : <Done title={reg ? t('autopay_done') : t('set_plan_biz')} value={reg ? t('set_plan_reg') : null} />;
+  if (id === 'link') card = active ? <ConnCard t={t} auto={auto} onDone={next} /> : <Done title={t('conn_done')} value={PHONE} />;
+  if (id === 'plan') card = active ? <PlanCard t={t} w={w} auto={auto} onDone={next} /> : <Done title={t('set_plan_biz')} value={null} />;
   if (id === 'qr') card = <QrCard t={t} w={w} d={d} />;
   return (
     <div className="obc-turn">

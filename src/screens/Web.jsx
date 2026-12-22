@@ -217,7 +217,7 @@ function Rules({ w, d, t }) {
       </div>
       <div className="wpanel grow2">
         <h3>{t('set_plan')}</h3>
-        <div className="small">{w.waMode === 'regular' ? t('set_plan_reg') : t('set_plan_biz')}</div>
+        <div className="small">{t('set_plan_biz')}</div>
         <button className="wlink strong" style={{ marginTop: 8 }} onClick={() => d({ type: 'ob', step: 'wa' })}>{t('ob_wa_t')} →</button>
         <h3 style={{ marginTop: 18 }}>{t('set_sb')}</h3>
         <div className="small">{t('set_sb_dev')}</div>

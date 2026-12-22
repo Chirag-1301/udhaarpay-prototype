@@ -368,7 +368,7 @@ function Settings({ p, w, d, t }) {
         <div className={sec}>{t('set_plan')}</div>
         <div className={grp}>
           <div className="set-item row"><div className="grow"><div>{t('set_sb')}</div><div className="muted small">{t('set_sb_dev')}</div></div></div>
-          <button className="set-item row" onClick={() => d({ type: 'ob', step: 'wa' })}><div className="grow" style={{ textAlign: 'left' }}><div>{t('set_plan')}</div><div className="muted small">{w.waMode === 'regular' ? t('set_plan_reg') : t('set_plan_biz')}</div></div><Icon name="chev" size={18} /></button>
+          <button className="set-item row" onClick={() => d({ type: 'ob', step: 'wa' })}><div className="grow" style={{ textAlign: 'left' }}><div>{t('set_plan')}</div><div className="muted small">{t('set_plan_biz')}</div></div><Icon name="chev" size={18} /></button>
         </div>
       </div>
     </>

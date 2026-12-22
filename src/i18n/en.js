@@ -25,7 +25,7 @@ export default {
 
   // story
   st1_t: 'Ramesh sets up UdhaarPay in a chat', st1_b: 'The Razorpay app walks him through it in his language. Checks like his mobile number, PAN and bank account pop up as cards in the chat.',
-  st2_t: 'He connects WhatsApp and picks a plan', st2_b: 'WhatsApp Business links his own number, and reminders are free. With regular WhatsApp, reminders cost ₹49 a month.',
+  st2_t: 'He connects WhatsApp Business', st2_b: 'In the pilot, UdhaarPay works only with WhatsApp Business. It links his own shop number, so reminders come from Ramesh and cost him nothing.',
   st3_t: 'Sunita wants to pay at month-end', st3_b: 'She buys groceries worth ₹280 and asks Ramesh to add it to her tab. No notebook needed.',
   st4_t: 'She scans the brown UdhaarPay QR', st4_b: 'Her phone camera reads it and opens WhatsApp. No app to install, no login.',
   st5_t: 'She types the amount and picks a date', st5_b: 'WhatsApp opens with the message ready. She types 280 and sends it, and the shop replies with dates. Tap one, or pick another date.',
@@ -113,7 +113,7 @@ export default {
   ob_biz_d: 'Reminders go from your own shop number. Your chats stay on your phone.',
   ob_reg_d: "Reminders go from UdhaarPay's verified number, in your shop's name.",
   ob_check: 'Not sure? WhatsApp Business has a B in its icon.', ob_nowa: 'No WhatsApp? Use SMS only',
-  tip: 'Tip:', ob_tip: 'WhatsApp Business is a free app. Switch any time and your reminders become free.',
+  tip: 'Tip:', ob_tip: 'On regular WhatsApp? Install the free WhatsApp Business app first. It keeps your number and chats.',
   ob_conn_t: 'Connect your shop number', ob_conn_1: 'Tap Connect, then confirm in WhatsApp Business when Meta asks.',
   ob_conn_2: 'Keep chatting from the app as usual. Your chats and contacts stay put.',
   ob_conn_3: 'Reminders you approve go to customers from this number.',
@@ -195,7 +195,7 @@ export default {
   ob_c_shop: 'This is your shop on Razorpay. Is it right?',
   shop_cat: 'Kirana store · Koramangala, Bengaluru',
   shop_yes: 'Yes, that\'s right',
-  ob_c_conn: 'Let\'s connect your shop\'s WhatsApp Business number. Your chats stay on your phone.',
+  ob_c_conn: 'UdhaarPay sends reminders from your shop\'s own WhatsApp Business number. Let\'s connect it. Your chats stay on your phone.',
   conn_wait: 'Confirm in WhatsApp Business…',
   conn_done: 'WhatsApp Business connected',
   ob_c_plan: 'Here\'s your plan. You can change it any time.',
