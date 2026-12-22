@@ -1,13 +1,13 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Icon, Logo } from '../components/Frames.jsx';
-import usePhases, { useScript } from '../components/usePhases.js';
+import usePhases from '../components/usePhases.js';
 import { LANGS, rupees, bcpOf } from '../i18n/index.js';
 import { speak } from '../components/Soundbox.jsx';
 import { QrArt } from './Buyer.jsx';
 
 // Setup inside the Razorpay app, as a guided chat. It is a scripted form, not a chatbot:
 // there is no text box, and each check (mobile, PAN, bank, WhatsApp, plan) arrives as a card
-// in the chat when it is needed. In the story the cards fill themselves in; a tap does the same.
+// in the chat when it is needed. It waits for the person at every card.
 
 export const OB_TURNS = ['lang', 'phone', 'pan', 'bank', 'shop', 'wa', 'link', 'plan', 'qr'];
 const STAGE = { lang: 1, phone: 1, pan: 1, bank: 1, shop: 1, wa: 2, link: 2, plan: 3, qr: 4 };
@@ -53,83 +53,114 @@ function Button({ children, onClick, press, kind = 'primary', disabled }) {
 }
 
 // ---------- the cards ----------
+// Nothing fills itself: a field says "Tap to enter", a tap types in sample details,
+// and the person taps the button to submit.
 
-function LangCard({ t, auto, onDone, setLang }) {
-  const ph = useScript([500, 900], auto, onDone, 'lang');
+const reduced = () => { try { return window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch { return false; } };
+
+function TapField({ t, label, value, onFill, mono }) {
+  const [n, setN] = useState(-1); // -1: empty, then characters typed so far
+  useEffect(() => {
+    if (n < 0 || n >= value.length) return undefined;
+    const id = setTimeout(() => setN(reduced() ? value.length : n + 1), 45);
+    return () => clearTimeout(id);
+  }, [n, value]);
+  useEffect(() => { if (n === value.length && onFill) onFill(); }, [n]); // eslint-disable-line react-hooks/exhaustive-deps
+  const typing = n >= 0 && n < value.length;
+  return (
+    <button type="button" className={'obc-field' + (n < 0 ? ' empty' : '') + (typing ? ' focus' : '')} onClick={() => { if (n < 0) setN(0); }} aria-label={label}>
+      <span className="muted small">{label}</span>
+      <b className={mono ? 'mono' : ''}>{n < 0 ? <span className="obc-ph">{t('tap_to_enter')}</span> : value.slice(0, n)}{typing && <span className="caret" />}</b>
+    </button>
+  );
+}
+
+// submit → "Checking…" → result → next turn
+function useCheck(onDone, checkMs = 900, showMs = 1300) {
+  const [state, setState] = useState('idle');
+  const run = () => {
+    if (state !== 'idle') return;
+    setState('checking');
+    setTimeout(() => setState('done'), checkMs);
+    setTimeout(() => onDone(), checkMs + showMs);
+  };
+  return [state, run];
+}
+
+const Checking = ({ t, text }) => <div className="obc-checking"><span className="spin" />{text || t('checking')}</div>;
+const Good = ({ children }) => <div className="obc-good"><Icon name="check" size={16} width={3} color="#0F7A45" />{children}</div>;
+
+function LangCard({ t, onDone, setLang }) {
   return (
     <div className="obc-langs">
       {LANGS.map((l) => (
-        <button key={l.code} lang={l.code} className={'obc-lang' + (t.code === l.code ? ' on' : '') + (auto && ph === 1 && t.code === l.code ? ' press' : '')}
-          onClick={() => { setLang(l.code); onDone(); }}>{l.label}</button>
+        <button key={l.code} lang={l.code} className={'obc-lang' + (t.code === l.code ? ' on' : '')} onClick={() => { setLang(l.code); onDone(); }}>{l.label}</button>
       ))}
       <div className="muted small obc-note">{t('ob_lang_note')}</div>
     </div>
   );
 }
 
-function PhoneCard({ t, auto, onDone }) {
-  const [go, setGo] = useState(false);
-  const ph = useScript([300, 380, 460, 540, 620, 700, 1150, 1350, 1900], auto || go, onDone, 'phone');
-  const code = '482916';
+function PhoneCard({ t, onDone }) {
+  const [numOk, setNumOk] = useState(false);
+  const [sent, setSent] = useState(false);
+  const [codeOk, setCodeOk] = useState(false);
+  const [state, run] = useCheck(onDone, 700, 1100);
   return (
-    <Card title={t('otp_title')} src={PHONE}>
-      <div className="obc-otp">{[...code].map((c, i) => <span key={i} className={ph > i ? 'on' : ''}>{ph > i ? c : ''}</span>)}</div>
-      {ph >= 1 && <div className="obc-hint"><Icon name="chat" size={14} />{t('otp_auto')}</div>}
-      {ph >= 8 ? <div className="obc-good"><Icon name="check" size={16} width={3} color="#0F7A45" />{t('verified')}</div>
-        : <Button press={ph === 7} onClick={() => setGo(true)}>{t('otp_btn')}</Button>}
-    </Card>
-  );
-}
-
-function PanCard({ t, auto, onDone }) {
-  const [go, setGo] = useState(false);
-  const typing = Array.from({ length: PAN.length }, (_, i) => 350 + i * 70);
-  const ph = useScript([...typing, 1450, 1650, 2450, 3200], auto || go, onDone, 'pan');
-  const n = PAN.length;
-  const shown = PAN.slice(0, Math.min(n, ph));
-  return (
-    <Card title={t('pan_title')} src={t('pan_src')}>
-      <div className={'obc-field' + (ph > 0 && ph < n ? ' focus' : '')}><span className="muted small">PAN</span><b className="mono">{shown || <span className="muted">ABCDE1234F</span>}{ph > 0 && ph < n && <span className="caret" />}</b></div>
-      {ph >= n + 3 ? (
-        <div className="obc-result"><span className="muted small">{t('pan_name')}</span><b>{PAN_NAME}</b><span className="obc-good"><Icon name="check" size={16} width={3} color="#0F7A45" />{t('verified')}</span></div>
-      ) : ph >= n + 2 ? (
-        <div className="obc-checking"><span className="spin" />{t('checking')}</div>
-      ) : (
-        <Button press={ph === n + 1} onClick={() => setGo(true)}>{t('pan_btn')}</Button>
+    <Card title={t('otp_title')}>
+      <TapField t={t} label={t('mobile_label')} value={PHONE} onFill={() => setNumOk(true)} />
+      {!sent ? <Button disabled={!numOk} onClick={() => setSent(true)}>{t('otp_send')}</Button> : (
+        <>
+          <TapField t={t} label={t('otp_label')} value="4 8 2 9 1 6" mono onFill={() => setCodeOk(true)} />
+          {codeOk && state === 'idle' && <div className="obc-hint"><Icon name="chat" size={14} />{t('otp_auto')}</div>}
+          {state === 'done' ? <Good>{t('verified')}</Good> : state === 'checking' ? <Checking t={t} />
+            : <Button disabled={!codeOk} onClick={run}>{t('otp_btn')}</Button>}
+        </>
       )}
     </Card>
   );
 }
 
-function BankCard({ t, auto, onDone }) {
-  const [go, setGo] = useState(false);
-  const ph = useScript([500, 700, 1600, 2300], auto || go, onDone, 'bank');
+function PanCard({ t, onDone }) {
+  const [ok, setOk] = useState(false);
+  const [state, run] = useCheck(onDone, 1000, 1500);
   return (
-    <Card title={t('bank_title')}>
-      <div className="obc-bank"><span className="obc-bank-ic"><Icon name="card" size={18} /></span><div className="grow"><b>{t('bank_acct')}</b><div className="muted small">IFSC UDHR0004412</div></div></div>
-      {ph >= 3 ? <div className="obc-good"><Icon name="check" size={16} width={3} color="#0F7A45" />{t('bank_ok', { name: PAN_NAME })}</div>
-        : ph >= 2 ? <div className="obc-checking"><span className="spin" />{t('checking')}</div>
-          : <Button press={ph === 1} onClick={() => setGo(true)}>{t('bank_btn')}</Button>}
+    <Card title={t('pan_title')} src={t('pan_src')}>
+      <TapField t={t} label="PAN" value={PAN} mono onFill={() => setOk(true)} />
+      {state === 'done' ? (
+        <div className="obc-result"><span className="muted small">{t('pan_name')}</span><b>{PAN_NAME}</b><Good>{t('verified')}</Good></div>
+      ) : state === 'checking' ? <Checking t={t} /> : <Button disabled={!ok} onClick={run}>{t('pan_btn')}</Button>}
     </Card>
   );
 }
 
-function ShopCard({ t, auto, onDone }) {
-  const [go, setGo] = useState(false);
-  const ph = useScript([700, 900], auto || go, onDone, 'shop');
+function BankCard({ t, onDone }) {
+  const [acct, setAcct] = useState(false);
+  const [ifsc, setIfsc] = useState(false);
+  const [state, run] = useCheck(onDone, 1100, 1500);
+  return (
+    <Card title={t('bank_title')}>
+      <TapField t={t} label={t('acct_label')} value="3091 0045 4412" mono onFill={() => setAcct(true)} />
+      <TapField t={t} label={t('ifsc_label')} value="UDHR0004412" mono onFill={() => setIfsc(true)} />
+      {state === 'done' ? <Good>{t('bank_ok', { name: PAN_NAME })}</Good> : state === 'checking' ? <Checking t={t} />
+        : <Button disabled={!acct || !ifsc} onClick={run}>{t('bank_btn')}</Button>}
+    </Card>
+  );
+}
+
+function ShopCard({ t, onDone }) {
   return (
     <Card>
       <div className="obc-shop"><b>{t('shop')}</b><div className="muted small">{t('shop_cat')}</div><div className="muted small">{t('set_sb_dev')}</div></div>
-      <Button press={ph === 1} onClick={() => setGo(true)}>{t('shop_yes')}</Button>
+      <Button onClick={() => onDone()}>{t('shop_yes')}</Button>
     </Card>
   );
 }
 
-function WaCard({ t, w, auto, onDone }) {
-  const ph = useScript([700, 1100], auto, () => onDone({ mode: 'business' }), 'wa');
+function WaCard({ t, onDone }) {
   return (
     <div className="obc-choices">
-      <button className={'wa-choice' + (auto && ph >= 1 ? ' on press' : '')} onClick={() => onDone({ mode: 'business' })}>
+      <button className="wa-choice" onClick={() => onDone({ mode: 'business' })}>
         <div className="row"><span className="wab">B</span><b className="grow">{t('wa_business')}</b><span className="tag good">{t('free')}</span></div>
         <div className="muted small">{t('ob_biz_d')}</div>
       </button>
@@ -142,16 +173,14 @@ function WaCard({ t, w, auto, onDone }) {
   );
 }
 
-function ConnCard({ t, auto, onDone }) {
-  const [go, setGo] = useState(false);
-  const ph = useScript([700, 900, 1900, 2500], auto || go, onDone, 'conn');
+function ConnCard({ t, onDone }) {
+  const [state, run] = useCheck(onDone, 1100, 1200);
   return (
     <Card title={t('ob_conn_t')} src={PHONE}>
       <ol className="obc-steps">{[1, 2, 3].map((i) => <li key={i}>{t('ob_conn_' + i)}</li>)}</ol>
       <div className="muted small">{t('ob_conn_13')}</div>
-      {ph >= 3 ? <div className="obc-good"><Icon name="check" size={16} width={3} color="#0F7A45" />{t('conn_done')}</div>
-        : ph >= 2 ? <div className="obc-checking"><span className="spin" />{t('conn_wait')}</div>
-          : <Button press={ph === 1} onClick={() => setGo(true)}>{t('ob_conn_btn')}</Button>}
+      {state === 'done' ? <Good>{t('conn_done')}</Good> : state === 'checking' ? <Checking t={t} text={t('conn_wait')} />
+        : <Button onClick={run}>{t('ob_conn_btn')}</Button>}
     </Card>
   );
 }
@@ -171,10 +200,9 @@ function RegCard({ t, d, onDone }) {
   );
 }
 
-function PlanCard({ t, w, auto, onDone }) {
-  const [go, setGo] = useState(false);
+function PlanCard({ t, w, onDone }) {
   const reg = w.waMode === 'regular';
-  const ph = useScript([900, 1100, 1700], auto || go, onDone, 'plan');
+  const [state, run] = useCheck(onDone, reg ? 1000 : 1, reg ? 1200 : 1);
   const rows = [['pl_book', 'pl_book_s'], ['pl_sb', 'pl_sb_s'], ['pl_sms', 'pl_sms_s']];
   return (
     <Card title={t('ob_plan_t')}>
@@ -184,8 +212,8 @@ function PlanCard({ t, w, auto, onDone }) {
       </div>
       {reg && <div className="muted small">{t('pl_biz_note')}</div>}
       <div className="totalbar"><div><div className="small">{t('today_lbl')}</div><b>₹0</b></div>{reg && <div style={{ textAlign: 'right' }}><div className="small">{t('from_date', { date: t.date('2027-02-22') })}</div><b>{t('per_month')}</b></div>}</div>
-      {ph >= 2 && reg ? <div className="obc-good"><Icon name="check" size={16} width={3} color="#0F7A45" />{t('autopay_done')}</div>
-        : <Button press={ph === 1} onClick={() => setGo(true)}>{reg ? t('setup_autopay') : t('plan_ok')}</Button>}
+      {state === 'done' && reg ? <Good>{t('autopay_done')}</Good> : state === 'checking' ? <Checking t={t} />
+        : <Button onClick={run}>{reg ? t('setup_autopay') : t('plan_ok')}</Button>}
       <div className="muted small center">{t('change_any')}</div>
     </Card>
   );
@@ -206,7 +234,7 @@ function QrCard({ t, w, d }) {
 
 // ---------- one turn of the conversation ----------
 
-function Turn({ id, p, w, d, t, active, showCard, auto, setLang }) {
+function Turn({ id, p, w, d, t, active, showCard, setLang }) {
   const next = (extra) => d({ type: 'obNext', ...(extra || {}) });
   const reg = w.waMode === 'regular';
   const lang = LANGS.find((l) => l.code === t.code) || LANGS[0];
@@ -215,17 +243,17 @@ function Turn({ id, p, w, d, t, active, showCard, auto, setLang }) {
     wa: ['ob_wa_t', 'ob_wa_s'], link: reg ? ['ob_reg_s'] : ['ob_c_conn'], plan: ['ob_c_plan'], qr: ['ob_c_qr'],
   }[id];
   let card = null; let reply = null;
-  if (id === 'lang') { card = active && <LangCard t={t} auto={auto} onDone={next} setLang={setLang} />; reply = !active && <Me>{lang.label}</Me>; }
-  if (id === 'phone') card = active ? <PhoneCard t={t} auto={auto} onDone={next} /> : <Done title={t('otp_done')} value={PHONE} />;
-  if (id === 'pan') card = active ? <PanCard t={t} auto={auto} onDone={next} /> : <Done title={t('pan_done')} value={PAN_NAME + ' · ' + PAN.slice(0, 2) + '••••' + PAN.slice(-4)} />;
-  if (id === 'bank') card = active ? <BankCard t={t} auto={auto} onDone={next} /> : <Done title={t('bank_done')} value={t('bank_acct')} />;
-  if (id === 'shop') { card = active && <ShopCard t={t} auto={auto} onDone={next} />; reply = !active && <Me>{t('shop_yes')}</Me>; }
-  if (id === 'wa') { card = active && <WaCard t={t} w={w} auto={auto} onDone={next} />; reply = !active && <Me>{reg ? t('wa_regular') : t('wa_business')}</Me>; }
+  if (id === 'lang') { card = active && <LangCard t={t} onDone={next} setLang={setLang} />; reply = !active && <Me>{lang.label}</Me>; }
+  if (id === 'phone') card = active ? <PhoneCard t={t} onDone={next} /> : <Done title={t('otp_done')} value={PHONE} />;
+  if (id === 'pan') card = active ? <PanCard t={t} onDone={next} /> : <Done title={t('pan_done')} value={PAN_NAME + ' · ' + PAN.slice(0, 2) + '••••' + PAN.slice(-4)} />;
+  if (id === 'bank') card = active ? <BankCard t={t} onDone={next} /> : <Done title={t('bank_done')} value={t('bank_acct')} />;
+  if (id === 'shop') { card = active && <ShopCard t={t} onDone={next} />; reply = !active && <Me>{t('shop_yes')}</Me>; }
+  if (id === 'wa') { card = active && <WaCard t={t} onDone={next} />; reply = !active && <Me>{reg ? t('wa_regular') : t('wa_business')}</Me>; }
   if (id === 'link') {
     if (reg) card = active ? <RegCard t={t} d={d} onDone={next} /> : <Done title={t('wa_regular')} value={t('per_month') + ' · ' + t('first_month_free')} />;
-    else card = active ? <ConnCard t={t} auto={auto} onDone={next} /> : <Done title={t('conn_done')} value={PHONE} />;
+    else card = active ? <ConnCard t={t} onDone={next} /> : <Done title={t('conn_done')} value={PHONE} />;
   }
-  if (id === 'plan') card = active ? <PlanCard t={t} w={w} auto={auto} onDone={next} /> : <Done title={reg ? t('autopay_done') : t('set_plan_biz')} value={reg ? t('set_plan_reg') : null} />;
+  if (id === 'plan') card = active ? <PlanCard t={t} w={w} onDone={next} /> : <Done title={reg ? t('autopay_done') : t('set_plan_biz')} value={reg ? t('set_plan_reg') : null} />;
   if (id === 'qr') card = <QrCard t={t} w={w} d={d} />;
   return (
     <div className="obc-turn">
@@ -238,7 +266,6 @@ function Turn({ id, p, w, d, t, active, showCard, auto, setLang }) {
 
 export default function OnboardChat({ p, w, d, t, setLang }) {
   const turn = Math.max(0, Math.min(w.obTurn || 0, OB_TURNS.length - 1));
-  const auto = w.auto === 'ob' && turn < (w.obTarget || 0);
   // each new turn arrives after a short "typing" pause, then its card
   const ph = usePhases(p === 'lite' ? [1, 2] : [550, 850], 'ob:' + turn + ':' + (w.stamp || 0), true);
   const body = useRef(null);
@@ -258,7 +285,7 @@ export default function OnboardChat({ p, w, d, t, setLang }) {
         {OB_TURNS.slice(0, turn + 1).map((id, i) => {
           const active = i === turn;
           if (active && ph === 0) return <Typing key={id + '-typing'} />;
-          return <Turn key={id} id={id} p={p} w={w} d={d} t={t} active={active} showCard={!active || ph >= 2} auto={active && auto && ph >= 2} setLang={setLang} />;
+          return <Turn key={id} id={id} p={p} w={w} d={d} t={t} active={active} showCard={!active || ph >= 2} setLang={setLang} />;
         })}
       </div>
       <div className="obc-foot"><Icon name="dots" size={16} />{t('ob_tap_hint')}</div>

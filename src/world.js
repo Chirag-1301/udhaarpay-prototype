@@ -28,7 +28,6 @@ export function baseWorld() {
     day: DAY1,
     onboarded: true,
     obTurn: 0, // how far the setup chat has got (see OB_TURNS)
-    obTarget: 0, // the story plays the chat up to this turn
     waMode: 'business',
     cust,
     entries: [],
@@ -78,9 +77,9 @@ export const SECTIONS = ['sec_setup', 'sec_buyer', 'sec_shop', 'sec_ai', 'sec_de
 
 // Each step changes the world from the previous step's state.
 export const STEPS = [
-  // setup is a chat: step 1 plays language, mobile OTP, PAN, bank and shop; step 2 WhatsApp, plan and QR
-  { sec: 0, apply: (w) => { w.onboarded = false; w.shop = 'onboard'; w.buyer = 'home'; w.obTurn = 0; w.obTarget = 5; w.auto = 'ob'; w.waMode = 'business'; } },
-  { sec: 0, apply: (w) => { w.shop = 'onboard'; w.obTurn = 5; w.obTarget = 8; w.auto = 'ob'; w.waMode = 'business'; } },
+  // setup is a chat that waits for taps: step 1 starts at the language card, step 2 at the WhatsApp question
+  { sec: 0, apply: (w) => { w.onboarded = false; w.shop = 'onboard'; w.buyer = 'home'; w.obTurn = 0; w.waMode = 'business'; } },
+  { sec: 0, apply: (w) => { w.shop = 'onboard'; w.obTurn = 5; w.waMode = 'business'; } },
   { sec: 1, apply: (w) => { w.onboarded = true; w.waMode = 'business'; w.shop = 'today'; w.buyer = 'home'; w.auto = null; w.obTurn = 8; } },
   { sec: 1, apply: (w) => { w.buyer = 'camera'; } },
   { sec: 1, apply: (w) => { w.buyer = 'waPromise'; } },
@@ -186,7 +185,7 @@ export function reducer(state, a) {
     }
     case 'limit': w.limit = a.value; break;
     case 'autoSend': w.autoSend = !w.autoSend; break;
-    case 'ob': w.obTurn = a.step === 'wa' ? 5 : 0; w.obTarget = 0; w.auto = null; w.shop = 'onboard'; w.onboarded = false; if (a.mode) w.waMode = a.mode; break;
+    case 'ob': w.obTurn = a.step === 'wa' ? 5 : 0; w.auto = null; w.shop = 'onboard'; w.onboarded = false; if (a.mode) w.waMode = a.mode; break;
     case 'obNext': w.obTurn = Math.min(8, (w.obTurn || 0) + 1); if (a.mode) w.waMode = a.mode; break;
     case 'obMode': w.waMode = a.mode; break;
     case 'obDone': w.onboarded = true; w.shop = 'today'; w.auto = null; break;

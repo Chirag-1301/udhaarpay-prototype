@@ -83,7 +83,7 @@ export default function App() {
     <section className="col buyer" aria-label={buyerName}>
       <div className="col-label">{buyerName}</div>
       <div className="controls">
-        <label className="select">
+        <label className="select wide-sel">
           <span className="sr">Buyer phone</span>
           <select aria-label="Buyer phone" value={smart ? buyerOs : 'keypad'} onChange={(e) => {
             const v = e.target.value;

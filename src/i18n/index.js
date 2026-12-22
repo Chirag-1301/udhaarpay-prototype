@@ -53,5 +53,9 @@ export function makeT(code) {
   t.date = (iso) => fmtDate(code, iso);
   t.dateLong = (iso) => fmtDateLong(code, iso);
   t.who = (id) => t('n_' + id);
+  t.dateYear = (iso) => {
+    try { return new Intl.DateTimeFormat(bcpOf(code), { day: 'numeric', month: 'short', year: 'numeric', numberingSystem: 'latn' }).format(new Date(iso + 'T12:00:00')); }
+    catch { return iso; }
+  };
   return t;
 }

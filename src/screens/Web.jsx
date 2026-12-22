@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Icon, Avatar, Toast } from '../components/Frames.jsx';
 import usePhases from '../components/usePhases.js';
 import OnboardChat from './OnboardChat.jsx';
@@ -56,6 +56,7 @@ function WebAdd({ w, d, t }) {
   const auto = w.auto === 'onBehalf' && !w.rajuSaved;
   const ph = usePhases(WEB_TIMES, 'web:' + (w.stamp || 0), auto);
   const [date, setDate] = useState('2027-02-05');
+  const dateRef = useRef(null);
   useEffect(() => {
     if (auto && ph === WEB_TIMES.length) d({ type: 'saveRaju', date: '2027-02-05' });
   }, [auto, ph]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -72,8 +73,12 @@ function WebAdd({ w, d, t }) {
           <input readOnly value={'₹' + amount} className={auto && ph < 3 ? 'focus' : ''} />
         </label>
         <label><span>{t('pay_by')}</span>
-          <input type="date" min={w.day} max="2027-03-31" value={dateVal} disabled={w.rajuSaved || auto}
-            className={auto && ph === 4 ? 'focus' : ''} onChange={(e) => setDate(e.target.value)} />
+          <span className={'wdate' + (auto && ph === 4 ? ' focus' : '') + (w.rajuSaved || auto ? ' off' : '')}>
+            <button type="button" disabled={w.rajuSaved || auto} onClick={() => { try { dateRef.current.showPicker(); } catch { dateRef.current.focus(); } }}>
+              {dateVal ? t.dateYear(dateVal) : t('choose_date')}<Icon name="calendar" size={16} />
+            </button>
+            <input ref={dateRef} type="date" tabIndex={-1} aria-hidden="true" min={w.day} max="2027-03-31" value={dateVal} onChange={(e) => setDate(e.target.value)} />
+          </span>
         </label>
         {w.rajuSaved
           ? <span className="good small wadd-ok"><Icon name="check" size={16} color="#0F7A45" width={3} />{t('saved_sms', { name: t.who('raju') })}</span>
