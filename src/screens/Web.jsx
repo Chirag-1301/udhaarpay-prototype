@@ -3,24 +3,18 @@ import { Icon, Avatar, Toast } from '../components/Frames.jsx';
 import usePhases from '../components/usePhases.js';
 import OnboardChat from './OnboardChat.jsx';
 import { rupees, LANGS } from '../i18n/index.js';
-import { totals } from '../world.js';
+import { totals, weeks, RAJU_ENTRY } from '../world.js';
 import { planItems, statusLine, owingSorted, historyLine, initial, LETTER_COLORS, Checkout } from './Shared.jsx';
-
-const WEEKS = [[62, 48], [70, 55], [58, 66], [76, 60], [66, 74], [72, 80], [64, 88], [80, 104]];
 
 function nextStep(w, t, c) {
   if (c.owes <= 0) return t('w_nothing');
-  const { items } = planItems(w, t);
-  const it = items.find((i) => i.id === c.id);
-  if (it) return it.action;
-  if (c.late > 30) return t('w_call');
-  if (c.late > 0) return t('alert_ask', { amount: rupees(Math.round(c.owes / 2 / 10) * 10) });
-  return t('w_wait');
+  const l = planItems(w, t).all[c.id];
+  return l ? l.action : t('w_wait');
 }
+const REC_CLASS = { rec_late2: 'warn', rec_visits: 'warn', rec_new: 'neutral' };
 function recordChip(t, c) {
-  if (c.record === 'days') return <span className="wchip bad">{t('days_overdue', { n: c.late })}</span>;
-  const cls = c.record === 'rec_late2' ? 'warn' : c.record === 'rec_new' ? 'neutral' : 'good';
-  return <span className={'wchip ' + cls}>{t(c.record)}</span>;
+  if (c.late > 0) return <span className="wchip bad">{t('days_overdue', { n: c.late })}</span>;
+  return <span className={'wchip ' + (REC_CLASS[c.record] || 'good')}>{t(c.record)}</span>;
 }
 
 function CustomerTable({ w, d, t, rows }) {
@@ -55,13 +49,14 @@ function WebAdd({ w, d, t }) {
   const r = w.cust.raju;
   const auto = w.auto === 'onBehalf' && !w.rajuSaved;
   const ph = usePhases(WEB_TIMES, 'web:' + (w.stamp || 0), auto);
-  const [date, setDate] = useState('2027-02-05');
+  const [date, setDate] = useState(RAJU_ENTRY.date);
   const dateRef = useRef(null);
   useEffect(() => {
-    if (auto && ph === WEB_TIMES.length) d({ type: 'saveRaju', date: '2027-02-05' });
+    if (auto && ph === WEB_TIMES.length) d({ type: 'saveRaju', date: RAJU_ENTRY.date });
   }, [auto, ph]); // eslint-disable-line react-hooks/exhaustive-deps
-  const amount = auto ? '150'.slice(0, Math.min(3, ph)) : '150';
-  const dateVal = w.rajuSaved ? r.due : auto ? (ph >= 4 ? '2027-02-05' : '') : date;
+  const full = String(RAJU_ENTRY.amount);
+  const amount = auto ? full.slice(0, Math.min(full.length, ph)) : full;
+  const dateVal = w.rajuSaved ? r.due : auto ? (ph >= 4 ? RAJU_ENTRY.date : '') : date;
   return (
     <div className="wpanel wadd">
       <div className="wadd-head"><Icon name="plus" size={18} /><b>{t('w_add')}</b><span className="muted small">{t('add_for')}</span></div>
@@ -70,7 +65,7 @@ function WebAdd({ w, d, t }) {
           <select value="raju" disabled><option value="raju">{t.who('raju')} · {t('dev_keypad')}</option></select>
         </label>
         <label><span>{t('amount')}</span>
-          <input readOnly value={'₹' + amount} className={auto && ph < 3 ? 'focus' : ''} />
+          <input readOnly value={'₹' + amount} className={auto && ph < 2 ? 'focus' : ''} />
         </label>
         <label><span>{t('pay_by')}</span>
           <span className={'wdate' + (auto && ph === 4 ? ' focus' : '') + (w.rajuSaved || auto ? ' off' : '')}>
@@ -82,7 +77,7 @@ function WebAdd({ w, d, t }) {
         </label>
         {w.rajuSaved
           ? <span className="good small wadd-ok"><Icon name="check" size={16} color="#0F7A45" width={3} />{t('saved_sms', { name: t.who('raju') })}</span>
-          : <button className={'wbtn' + (auto && ph === 5 ? ' press' : '')} onClick={() => d({ type: 'saveRaju', date: dateVal || '2027-02-05' })}>{t('save_sms')}</button>}
+          : <button className={'wbtn' + (auto && ph === 5 ? ' press' : '')} onClick={() => d({ type: 'saveRaju', date: dateVal || RAJU_ENTRY.date })}>{t('save_sms')}</button>}
       </div>
       <div className="muted small">{t('add_sms_note', { name: t.who('raju') })}</div>
     </div>
@@ -92,6 +87,8 @@ function WebAdd({ w, d, t }) {
 function Overview({ w, d, t }) {
   const T = totals(w);
   const max = Math.max(...Object.values(T.buckets), 1);
+  const W = weeks(w);
+  const wmax = Math.max(1, ...W.map((k) => Math.max(k.given, k.back)));
   const bucket = (key, label, color) => (
     <div className="wbucket"><div className="row-between"><span>{label}</span><b>{rupees(T.buckets[key])}</b></div>
       <div className="wbar"><div style={{ width: (T.buckets[key] / max) * 100 + '%', background: color }} /></div></div>
@@ -100,24 +97,30 @@ function Overview({ w, d, t }) {
     <>
       {w.shop === 'alert' && (
         <div className="wbanner bad"><Icon name="warn" size={20} color="#B3261E" />
-          <div className="grow"><b>{t('alert_title', { name: t.who('sunita') })}</b> · {t('alert_body', { amount: rupees(w.cust.sunita.owes) })}<div className="small">{t('alert_suggest')}: {t('alert_ask', { amount: rupees(900) })}. {t('why')} {t('alert_why')}</div></div>
-          {w.alertDone ? <span className="good small">{t('alert_done', { amount: rupees(900) })}</span> : <button className="wbtn" onClick={() => d({ type: 'alert' })}>{t('alert_send')}</button>}
+          <div className="grow"><b>{t('needs_attention')}: {t.who('sunita')} · {w.cust.sunita.tag}</b> · {t('alert_late', { amount: rupees(w.cust.sunita.owes), n: w.cust.sunita.pastDue })}<div className="small">{t('alert_body')} <b>{t('alert_suggest')}:</b> {t('alert_sugg_v', { amount: rupees(900) })}</div>
+            {w.alertDone && <div className="small" style={{ marginTop: 4 }}>{t('alert_rule', { name: t.who('sunita'), limit: rupees(w.limit) })}</div>}</div>
+          <div className="btnrow wrap">
+            <button className="wbtn ghost" onClick={() => d({ type: 'call', id: 'sunita' })}>{t('alert_call')}</button>
+            {w.alertDone ? <span className="good small">{t('alert_done', { amount: rupees(900) })}</span> : <button className="wbtn" onClick={() => d({ type: 'alert' })}>{t('alert_ask_btn', { amount: rupees(900) })}</button>}
+            <button className="wbtn ghost" onClick={() => d({ type: 'moreDays', id: 'sunita' })}>{t('alert_more')}</button>
+            <button className="wbtn ghost bad" onClick={() => d({ type: 'pause', id: 'sunita' })}>{t('alert_stop')}</button>
+          </div>
         </div>
       )}
       {w.shop === 'addCredit' && <WebAdd w={w} d={d} t={t} />}
       <div className="wkpis">
         <div className="wkpi"><div className="muted small">{t('w_owed')}</div><b>{rupees(T.total)}</b><div className="muted small">{t('n_customers', { n: T.owing.length })}</div></div>
         <div className="wkpi"><div className="muted small">{t('w_overdue')}</div><b className="bad">{rupees(T.overdueSum)}</b><div className="muted small">{t('n_customers', { n: T.overdue.length })}</div></div>
-        <div className="wkpi"><div className="muted small">{t('w_collected')}</div><b>₹22,480</b><div className="good small">{t('w_more_dec')}</div></div>
-        <div className="wkpi"><div className="muted small">{t('w_kept')}</div><b>78%</b><div className="muted small">{t('w_of_due')}</div></div>
+        <div className="wkpi"><div className="muted small">{t('w_collected')}</div><b className="good">{rupees(T.paidSince)}</b><div className="muted small">{t('w_n_payments', { n: T.paidCount })}</div></div>
+        <div className="wkpi"><div className="muted small">{t('w_due7')}</div><b>{rupees(T.due7)}</b><div className="muted small">{t('as_of', { date: t.date(w.day) })}</div></div>
       </div>
       <div className="wrow">
         <div className="wpanel grow3">
           <div className="row-between"><h3>{t('w_chart')}</h3><span className="small muted"><i className="lg brown" /> {t('w_given')} <i className="lg navy" /> {t('w_coll')}</span></div>
           <div className="wchart" role="img" aria-label={t('w_chart')}>
-            {WEEKS.map(([g, c], i) => <div key={i} className="wweek"><div style={{ height: g }} className="brown" /><div style={{ height: c }} className="navy" /></div>)}
+            {W.map((k) => <div key={k.end} className="wweek" title={t.date(k.start) + '–' + t.date(k.end) + ': ' + rupees(k.given) + ' / ' + rupees(k.back)}><div style={{ height: Math.round((k.given / wmax) * 104) }} className="brown" /><div style={{ height: Math.round((k.back / wmax) * 104) }} className="navy" /></div>)}
           </div>
-          <div className="row-between small muted"><span>{t.date('2026-12-09')}</span><span>{t('w_rem_start')}</span><span>{t.date('2027-01-27')}</span></div>
+          <div className="row-between small muted"><span>{t.date(W[0].start)}</span><span>{t('w_weeks')}</span><span>{t.date(W[W.length - 1].end)}</span></div>
         </div>
         <div className="wpanel grow2">
           <h3>{t('w_late_t')}</h3>
@@ -125,35 +128,53 @@ function Overview({ w, d, t }) {
           {bucket('b1', t('w_1_15'), '#C9A27E')}
           {bucket('b2', t('w_16_30'), '#B86B2E')}
           {bucket('b3', t('w_30'), '#B3261E')}
-          <div className="small muted" style={{ marginTop: 8 }}>{t('w_after')}</div>
         </div>
       </div>
       <div className="wpanel flush">
         <div className="row-between pad"><h3>{t('w_table_t')}</h3>
-          {w.planApproved ? <span className="good small">{t('plan_approved')}</span> : <button className="wlink strong" onClick={() => d({ type: 'approvePlan' })}>{t('w_approve_all', { n: planItems(w, t).items.length })} →</button>}
+          {w.planApproved ? <span className="good small">{t('plan_approved', { n: planItems(w, t).remind })}</span> : <button className="wlink strong" onClick={() => d({ type: 'shop', screen: 'plan' })}>{t('see_todays_plan')} →</button>}
         </div>
-        <CustomerTable w={w} d={d} t={t} rows={owingSorted(w).slice(0, 6)} />
+        <CustomerTable w={w} d={d} t={t} rows={owingSorted(w)} />
       </div>
     </>
   );
 }
 
+const TIMES = ['tm_10am', 'tm_11am', 'tm_6pm', 'tm_7pm'];
 function Plan({ w, d, t }) {
-  const { items, others } = planItems(w, t);
+  const { items, others, remind, wait } = planItems(w, t);
+  const [editing, setEditing] = useState(false);
   return (
     <div className="wpanel">
-      <div className="row-between"><h3>{t('ai_plan')} · {t('plan_sub', { date: t.date(w.day), n: items.length })}</h3>
-        {w.planApproved ? <span className="good small">{t('plan_approved')}</span> : <button className="wbtn" onClick={() => d({ type: 'approvePlan' })}>{t('approve_plan')}</button>}</div>
+      <div className="row-between"><h3>{t('ai_plan')} · {t('plan_sub', { date: t.date(w.day), n: items.length })} · {t('pc_remind', { n: remind })} · {t('pc_wait', { n: wait })}</h3>
+        <div className="btnrow">
+          {editing ? <button className="wbtn" onClick={() => setEditing(false)}>{t('edit_done')}</button> : <>
+            {!w.planApproved && <button className="wbtn ghost" onClick={() => setEditing(true)}>{t('edit')}</button>}
+            {w.planApproved ? <span className="good small">{t('plan_approved', { n: remind })}</span> : <button className="wbtn" onClick={() => d({ type: 'approvePlan' })}>{t('approve_plan')}</button>}
+          </>}
+        </div></div>
       <div className="wplan">
+        {items.length === 0 && <div className="small muted">{t('plan_none')}</div>}
         {items.map((it) => (
           <div key={it.id} className="wplan-item">
             <Avatar letter={initial(t, it.id)} color={LETTER_COLORS[it.id]} size={38} />
             <div className="grow"><div className="row-between"><b>{t.who(it.id)}</b><b>{rupees(it.amount)}</b></div>
-              <div className={'plan-act ' + it.tone}>{it.action}</div><div className="small muted">{t('why')} {it.why}</div></div>
+              <div className={'plan-act ' + it.tone}>{it.action}</div><div className="small muted">{t('why')} {it.why}</div>
+              {it.edited && <div className="edited-tag">{t('edited_you')}</div>}
+              {editing && (
+                <div className="plan-edit">
+                  <div className="i-seg" role="group" aria-label={t.who(it.id)}>
+                    <button className={it.act === 'remind' ? 'on' : ''} onClick={() => d({ type: 'planEdit', id: it.id, edit: { act: 'remind', time: it.time || 'tm_10am' } })}>{t('act_remind')}</button>
+                    <button className={it.act === 'wait' ? 'on' : ''} onClick={() => d({ type: 'planEdit', id: it.id, edit: { act: 'wait' } })}>{t('act_wait')}</button>
+                  </div>
+                  {it.act === 'remind' && <div className="time-chips">{TIMES.map((tm) => <button key={tm} className={it.time === tm ? 'on' : ''} onClick={() => d({ type: 'planEdit', id: it.id, edit: { act: 'remind', time: tm } })}>{t(tm)}</button>)}</div>}
+                </div>
+              )}</div>
           </div>
         ))}
       </div>
       {others > 0 && <div className="small muted">{t('others_nothing', { n: others })}</div>}
+      {editing && <div className="small muted">{t('edit_note')}</div>}
     </div>
   );
 }
@@ -166,11 +187,12 @@ function CustomerPage({ w, d, t }) {
       <div className="wpanel side">
         <div className="row"><Avatar letter={initial(t, c.id)} color={LETTER_COLORS[c.id]} size={44} /><div><h3 style={{ margin: 0 }}>{t.who(c.id)} · {c.tag}</h3><div className="small muted">{statusLine(t, c)}</div></div></div>
         <div className="muted small" style={{ marginTop: 12 }}>{t('owes_you')}</div><div className="big-amt">{rupees(c.owes)}</div>
-        {w.learned && c.id === 'sunita' && <div className="learned"><Icon name="spark" size={16} color="#0F7A45" />{t('learned', { name: t.who('sunita') })}</div>}
+        {w.learned && c.id === 'sunita' && <div className="learned"><Icon name="spark" size={16} color="#0F7A45" />{t('learned')}</div>}
         <div className="small muted" style={{ marginTop: 10 }}>{t('history')}</div>
         {c.history.slice(0, 4).map((h, i) => <div key={i} className="hist"><span className={'dot ' + (h.amount < 0 ? 'g' : '')} /><span className="grow">{historyLine(t, h)}</span><span>{h.amount > 0 ? '+' : '−'}{rupees(Math.abs(h.amount))}</span></div>)}
         {c.owes <= 0 ? <div className="good small" style={{ marginTop: 12 }}>✓ {t('paid_up')}</div> : <div className="btnrow wrap" style={{ marginTop: 12 }}>
           <button className="wbtn" onClick={() => d({ type: 'remind', id: c.id })}>{t('send_reminder')}</button>
+          <button className="wbtn ghost" onClick={() => d({ type: 'call', id: c.id })}>{t('call')}</button>
           <button className="wbtn ghost" onClick={() => d({ type: 'cash', id: c.id })}>{t('record_cash')}</button>
           <button className="wbtn ghost bad" onClick={() => d({ type: 'pause', id: c.id })}>{c.paused ? t('resume_rem') : t('stop_rem')}</button>
         </div>}
@@ -185,7 +207,12 @@ function Rules({ w, d, t }) {
       <div className="wpanel grow3">
         <h3>{t('set_rules')}</h3>
         <div className="wset"><div>{t('set_limit')}</div><div className="slider-row"><input type="range" min="0" max="3000" step="100" value={w.limit} aria-label={t('set_limit')} onChange={(e) => d({ type: 'limit', value: Number(e.target.value) })} /><b>{rupees(w.limit)}</b></div></div>
-        <div className="wset row"><div className="grow"><div>{t('set_auto')}</div><div className="small muted">{w.autoSend ? t('set_auto_on') : t('set_auto_off')}</div></div><button role="switch" aria-checked={w.autoSend} aria-label={t('set_auto')} className={'i-switch' + (w.autoSend ? ' on' : '')} onClick={() => d({ type: 'autoSend' })}><span /></button></div>
+        <div className="wset"><div>{t('set_reminders')}</div><div className="i-seg mt">
+          <button className={!w.autoSend ? 'on' : ''} onClick={() => d({ type: 'autoSend', value: false })}>{t('set_ask_first')}</button>
+          <button className={w.autoSend ? 'on' : ''} onClick={() => d({ type: 'autoSend', value: true })}>{t('set_send_auto')}</button></div></div>
+        <div className="wset"><div>{t('set_sb_says')}</div><div className="i-seg mt">
+          {[['full', 'sb_full'], ['amount', 'sb_amount'], ['off', 'sb_off']].map(([v, k]) => <button key={v} className={w.sbMode === v ? 'on' : ''} onClick={() => d({ type: 'sbMode', value: v })}>{t(k)}</button>)}</div></div>
+        <div className="wset row"><div className="grow">{t('set_new_limit')}</div><b>{rupees(3000)}</b></div>
         <div className="wset row"><div className="grow"><div>{t('set_hours')}</div><div className="small muted">{t('set_hours_v')}</div></div></div>
       </div>
       <div className="wpanel grow2">
@@ -193,7 +220,7 @@ function Rules({ w, d, t }) {
         <div className="small">{w.waMode === 'regular' ? t('set_plan_reg') : t('set_plan_biz')}</div>
         <button className="wlink strong" style={{ marginTop: 8 }} onClick={() => d({ type: 'ob', step: 'wa' })}>{t('ob_wa_t')} →</button>
         <h3 style={{ marginTop: 18 }}>{t('set_sb')}</h3>
-        <div className="small">{t('set_sb_announce')} · {t('set_sb_dev')}</div>
+        <div className="small">{t('set_sb_dev')}</div>
         <h3 style={{ marginTop: 18 }}>{t('set_cust_msgs')}</h3>
         <div className="small">{t('set_cust_msgs_v')}</div>
       </div>
@@ -227,11 +254,11 @@ export default function WebApp({ w, d, t, setLang }) {
       {w.request && s === 'approval' && (
         <div className="wmodal-wrap"><div className="wmodal" role="dialog" aria-label={t('appr_title')}>
           <h3>{t('appr_title')}</h3>
-          <p>{t('appr_body', { name: t.who(w.request.id), amount: rupees(w.request.amount) })}</p>
-          <p className="bad">{t('appr_over', { owed: rupees(w.cust[w.request.id].owes), limit: rupees(w.limit) })}</p>
+          <p>{t('appr_body', { name: t.who(w.request.id) + ' (' + w.cust[w.request.id].tag + ')', amount: rupees(w.request.amount) })}</p>
+          <p className="bad">{t('appr_over', { owed: rupees(w.cust[w.request.id].owes), n: w.cust[w.request.id].pastDue, limit: rupees(w.limit) })}</p>
           <div className="btnrow">
-            <button className="wbtn" onClick={() => d({ type: 'decide', mode: 'yes' })}>{t('appr_yes', { amount: rupees(w.request.amount) })}</button>
-            <button className="wbtn ghost" onClick={() => d({ type: 'decide', mode: 'part' })}>{t('appr_part', { part: rupees(200) })}</button>
+            <button className="wbtn ghost" onClick={() => d({ type: 'decide', mode: 'yes' })}>{t('appr_yes')}</button>
+            <button className="wbtn" onClick={() => d({ type: 'decide', mode: 'part' })}>{t('appr_part')}</button>
             <button className="wbtn ghost" onClick={() => d({ type: 'decide', mode: 'no' })}>{t('appr_no')}</button>
           </div>
         </div></div>

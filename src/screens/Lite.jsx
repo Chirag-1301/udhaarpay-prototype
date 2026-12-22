@@ -3,7 +3,7 @@ import { Icon, Avatar, Toast } from '../components/Frames.jsx';
 import usePhases from '../components/usePhases.js';
 import OnboardChat from './OnboardChat.jsx';
 import { rupees, LANGS, bcpOf } from '../i18n/index.js';
-import { totals } from '../world.js';
+import { totals, RAJU_ENTRY } from '../world.js';
 import { planItems, owingSorted, initial, LETTER_COLORS, Checkout } from './Shared.jsx';
 import { speak } from '../components/Soundbox.jsx';
 
@@ -30,17 +30,18 @@ function LiteAdd({ w, d, t, go }) {
   const ph = usePhases(LITE_TIMES, 'lite:' + (w.stamp || 0), auto);
   const [date, setDate] = useState(null);
   useEffect(() => {
-    if (auto && ph === LITE_TIMES.length) d({ type: 'saveRaju', date: '2027-02-05' });
+    if (auto && ph === LITE_TIMES.length) d({ type: 'saveRaju', date: RAJU_ENTRY.date });
   }, [auto, ph]); // eslint-disable-line react-hooks/exhaustive-deps
-  const amount = auto ? '150'.slice(0, Math.min(3, ph)) : '150';
-  const chosen = w.rajuSaved ? w.cust.raju.due : auto ? (ph >= 4 ? '2027-02-05' : null) : date;
+  const full = String(RAJU_ENTRY.amount);
+  const amount = auto ? full.slice(0, Math.min(full.length, ph)) : full;
+  const chosen = w.rajuSaved ? w.cust.raju.due : auto ? (ph >= 4 ? RAJU_ENTRY.date : null) : date;
   return (
     <>
       <BackBtn t={t} onClick={() => go('today')} />
       <h2 className="l-h">{t('lite_for_whom')}</h2>
       <div className="l-pick"><Avatar letter={initial(t, 'raju')} color={LETTER_COLORS.raju} size={46} /><b>{t.who('raju')}</b><span className="l-pick-sub">{t('dev_keypad')}</span></div>
       <h2 className="l-h">{t('lite_how_much')}</h2>
-      <div className="l-entry">₹{amount}{auto && ph < 3 && <span className="caret" />}</div>
+      <div className="l-entry">₹{amount}{auto && ph < 2 && <span className="caret" />}</div>
       <h2 className="l-h">{t('lite_by_when')}</h2>
       <div className="l-dates">
         {LITE_DATES.map((iso) => (
@@ -48,7 +49,7 @@ function LiteAdd({ w, d, t, go }) {
         ))}
       </div>
       {w.rajuSaved ? <div className="l-done"><Icon name="check" size={28} color="#0F7A45" width={3} />{t('saved_sms', { name: t.who('raju') })}</div>
-        : <button className={'l-yes' + (auto && ph === 5 ? ' press' : '')} onClick={() => d({ type: 'saveRaju', date: chosen || '2027-02-05' })}><Icon name="check" size={30} color="#fff" width={3} />{t('lite_save')}</button>}
+        : <button className={'l-yes' + (auto && ph === 5 ? ' press' : '')} onClick={() => d({ type: 'saveRaju', date: chosen || RAJU_ENTRY.date })}><Icon name="check" size={30} color="#fff" width={3} />{t('lite_save')}</button>}
       <Listen t={t} text={t('add_sms_note', { name: t.who('raju') })} />
     </>
   );
@@ -123,9 +124,9 @@ export default function LiteApp({ w, d, t, setLang }) {
           <BackBtn t={t} onClick={() => go('today')} />
           <div className="l-center">
             <span className="l-warn"><Icon name="warn" size={40} color="#B3261E" /></span>
-            <div className="l-q">{t('alert_title', { name: t.who('sunita') })}</div>
-            <div className="l-sub">{t('alert_body', { amount: rupees(w.cust.sunita.owes) })}</div>
-            <div className="l-q sm">{t('alert_ask', { amount: rupees(900) })}?</div>
+            <div className="l-q">{t.who('sunita')} · {t('alert_late', { amount: rupees(w.cust.sunita.owes), n: w.cust.sunita.pastDue })}</div>
+            <div className="l-sub">{t('alert_body')}</div>
+            <div className="l-q sm">{t('alert_ask_btn', { amount: rupees(900) })}?</div>
           </div>
           {w.alertDone ? <div className="l-done"><Icon name="check" size={28} color="#0F7A45" width={3} />{t('lite_sent')}</div>
             : <button className="l-yes" onClick={() => d({ type: 'alert' })}><Icon name="check" size={30} color="#fff" width={3} />{t('lite_yes')}</button>}
@@ -141,9 +142,10 @@ export default function LiteApp({ w, d, t, setLang }) {
             <div className="l-center">
               <Avatar letter={initial(t, r.id)} color={LETTER_COLORS[r.id]} size={84} />
               <div className="l-q">{t('lite_request', { name: t.who(r.id), amount: rupees(r.amount) })}</div>
-              <div className="l-late">{t('over_limit', { owed: rupees(w.cust[r.id].owes), limit: rupees(w.limit) })}</div>
+              <div className="l-late">{t('appr_over', { owed: rupees(w.cust[r.id].owes), n: w.cust[r.id].pastDue, limit: rupees(w.limit) })}</div>
             </div>
-            <button className="l-yes" onClick={() => d({ type: 'decide', mode: 'yes' })}><Icon name="check" size={30} color="#fff" width={3} />{t('lite_allow')}</button>
+            <button className="l-yes" onClick={() => d({ type: 'decide', mode: 'part' })}><Icon name="check" size={30} color="#fff" width={3} />{t('lite_part', { amount: rupees(900) })}</button>
+            <button className="l-no" onClick={() => d({ type: 'decide', mode: 'yes' })}>{t('lite_allow')}</button>
             <button className="l-no" onClick={() => d({ type: 'decide', mode: 'no' })}>{t('lite_deny')}</button>
           </>
         );

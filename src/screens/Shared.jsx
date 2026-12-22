@@ -1,23 +1,42 @@
 import React from 'react';
 import { rupees } from '../i18n/index.js';
-import { totals } from '../world.js';
+import { totals, planAct } from '../world.js';
 import { Icon } from '../components/Frames.jsx';
 
-export const LETTER_COLORS = { sunita: '#8B5E3C', vikram: '#B3261E', meena: '#5B6B8C', raju: '#2F6B4F', farida: '#7A5AA6', arjun: '#1F6E8C', lakshmi: '#A65A2E', imran: '#6B4E9B', pooja: '#B0477A' };
+export const LETTER_COLORS = { sunita: '#8B5E3C', mohan: '#1F6E8C', meena: '#5B6B8C', raju: '#2F6B4F', farida: '#7A5AA6', geeta: '#B0477A', suresh: '#A65A2E', imran: '#6B4E9B', anil: '#B3261E' };
 
 export function initial(t, id) {
   return Array.from(t.who(id))[0];
 }
 
+// The AI's plan for the story date. Cards are the customers whose promise date has come;
+// the rest wait. Ramesh's edits (w.planEdits) replace the AI's choice for that customer.
+const ORDER = ['farida', 'sunita', 'raju', 'mohan', 'geeta'];
+export function planLine(w, t, c) {
+  const a = planAct(w, c);
+  if (a.act === 'none') return null;
+  let action; let tone;
+  if (a.act === 'remind') {
+    const time = t(a.time || 'tm_10am');
+    if (c.channel === 'sms') action = t('pl_sms_at', { time });
+    else if (a.ask) action = t('pl_remind_ask', { time, amount: rupees(a.ask) });
+    else action = t('pl_remind_at', { time });
+    tone = a.ask ? 'amber' : 'blue';
+  } else {
+    action = a.notDue ? t('pl_wait_until', { date: t.date(c.due) }) : t('pl_dont');
+    tone = 'grey';
+  }
+  const why = a.notDue ? t('pl_notdue_r', { date: t.date(c.due) }) : t(a.why || 'pl_default_r', { n: c.pastDue });
+  return { id: c.id, amount: c.owes, act: a.act, time: a.time, ask: a.ask, action, why, tone, edited: !!a.edited, notDue: !!a.notDue };
+}
+
 export function planItems(w, t) {
-  const c = w.cust;
-  const items = [];
-  if (c.sunita.owes > 0) items.push({ id: 'sunita', amount: c.sunita.owes, action: t('pl_sunita_a'), why: t('pl_sunita_r'), tone: 'blue' });
-  if (c.vikram.owes > 0) items.push({ id: 'vikram', amount: c.vikram.owes, action: t('pl_vikram_a', { amount: rupees(1000) }), why: t('pl_vikram_r'), tone: 'red' });
-  if (c.meena.owes > 0) items.push({ id: 'meena', amount: c.meena.owes, action: t('pl_meena_a'), why: t('pl_meena_r'), tone: 'blue' });
-  if (c.raju.owes > 0) items.push({ id: 'raju', amount: c.raju.owes, action: t('pl_raju_a', { date: t.date(c.raju.due) }), why: t('pl_raju_r'), tone: 'grey' });
-  const others = totals(w).owing.length - items.length;
-  return { items, others };
+  const owing = totals(w).owing;
+  const lines = owing.map((c) => planLine(w, t, c)).filter(Boolean);
+  const rank = (id) => { const i = ORDER.indexOf(id); return i < 0 ? 99 : i; };
+  const items = lines.filter((l) => !l.notDue).sort((a, b) => (a.act === b.act ? rank(a.id) - rank(b.id) : a.act === 'remind' ? -1 : 1));
+  const remind = lines.filter((l) => l.act === 'remind').length;
+  return { items, others: lines.length - items.length, remind, wait: lines.length - remind, all: Object.fromEntries(lines.map((l) => [l.id, l])) };
 }
 
 export function statusLine(t, c) {
@@ -27,7 +46,8 @@ export function statusLine(t, c) {
 }
 
 export function owingSorted(w) {
-  return totals(w).owing.slice().sort((a, b) => (b.late - a.late) || (b.owes - a.owes));
+  // late first, then those whose promise date has just come, then the rest by amount
+  return totals(w).owing.slice().sort((a, b) => (b.late - a.late) || ((b.pastDue > 0) - (a.pastDue > 0)) || (b.owes - a.owes));
 }
 
 export function historyLine(t, h) {

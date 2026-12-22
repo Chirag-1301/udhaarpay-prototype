@@ -1,31 +1,73 @@
-// The shop's book and the demo's state. Story steps build this state step by step,
-// and every tap in the phones changes it through the reducer below.
+// The shop's book and the demo's state. This is the one dataset and timeline shared with the
+// demo video: the same customers, flat tags, amounts, dates and times. Story steps build the
+// state step by step, and every tap in the phones changes it through the reducer below.
+//
+// Timeline
+//   15 Jan          Ramesh sets up UdhaarPay (setup chat)
+//   18 Jan 7:30 pm  Sunita buys ₹280 on credit, promises 31 Jan (tab ₹1,840).
+//                   Earlier that evening (6:30 pm) Ramesh recorded ₹60 for Raju, who has a keypad phone.
+//   30 Jan          Geeta pays the ₹210 she promised for 31 Jan
+//    1 Feb 9:15 am  Month-end: ₹14,650 due from 9 customers, ₹3,900 already paid. AI plan: remind 3, wait 6.
+//    1 Feb 7:00 pm  Reminder to Sunita.  Ending A: she pays ₹1,840 at 7:38 pm.
+//   Ending B: she doesn't pay. 3 Feb second reminder. 7 Feb 9:10 am Ramesh is alerted.
+//    9 Feb 6:45 pm  Sunita asks for ₹250 more; over Ramesh's ₹1,000 rule, so it needs his approval.
+//                   He approves after a ₹900 part payment, then lowers his limit to ₹500.
 
+export const SETUP_DAY = '2027-01-15';
+export const DAY1 = '2027-01-18';
+export const MONTH_END = '2027-02-01';
+export const DAY_ALERT = '2027-02-07';
+export const DAY_ASK = '2027-02-09';
+// A customer counts as late once a promise is more than this many days old.
+export const GRACE = 1;
+
+const H = (date, amount, kind, time) => ({ date, amount, kind, time });
+
+// Balances at 18 Jan, 7:30 pm (before Sunita's ₹280). Histories are newest first.
 export const CUSTOMERS = [
-  { id: 'sunita', tag: 'B-204', owes: 1560, due: '2027-01-31', channel: 'wa', record: 'rec_evening', late: 0 },
-  { id: 'vikram', tag: 'A-7', owes: 2100, due: '2027-01-19', channel: 'wa', record: 'days', late: 12 },
-  { id: 'meena', tag: 'C-11', owes: 420, due: '2027-02-02', channel: 'wa', record: 'rec_late2', late: 0 },
-  { id: 'raju', tag: 'SMS', owes: 0, due: '2027-02-05', channel: 'sms', record: 'rec_ontime', late: 0 },
-  { id: 'farida', tag: 'D-3', owes: 960, due: '2027-02-10', channel: 'wa', record: 'rec_ontime', late: 0 },
-  { id: 'arjun', tag: 'B-110', owes: 3200, due: '2027-02-07', channel: 'wa', record: 'rec_ontime', late: 0 },
-  { id: 'lakshmi', tag: 'A-21', owes: 4870, due: '2027-02-15', channel: 'wa', record: 'rec_new', late: 0 },
-  { id: 'imran', tag: 'C-4', owes: 520, due: '2026-12-20', channel: 'wa', record: 'days', late: 42 },
-  { id: 'pooja', tag: 'D-9', owes: 590, due: '2027-01-13', channel: 'wa', record: 'days', late: 18 },
+  { id: 'farida', tag: 'C-12', owes: 2350, due: '2027-01-25', channel: 'wa', record: 'rec_visits',
+    history: [H('2027-01-18', 90, 'credit', '18:48'), H('2027-01-09', 1160, 'credit'), H('2027-01-02', 1100, 'credit')] },
+  { id: 'sunita', tag: 'B-204', owes: 1560, due: '2027-01-31', channel: 'wa', record: 'rec_evening',
+    history: [H('2027-01-14', 160, 'credit', '18:12'), H('2027-01-09', 780, 'credit'), H('2027-01-03', 620, 'credit'), H('2026-12-31', -2100, 'paid')] },
+  { id: 'mohan', tag: 'A-7', owes: 620, due: '2027-01-31', channel: 'wa', record: 'rec_noremind',
+    history: [H('2027-01-18', 140, 'credit', '19:12'), H('2027-01-18', 120, 'credit', '14:10'), H('2027-01-10', 360, 'credit'), H('2026-12-30', -700, 'paid')] },
+  { id: 'raju', tag: 'SMS', owes: 450, due: '2027-01-31', channel: 'sms', record: 'rec_sms',
+    history: [H('2027-01-18', 60, 'sms', '18:30'), H('2027-01-08', 390, 'sms'), H('2026-12-31', -380, 'paid')] },
+  { id: 'suresh', tag: 'A-14', owes: 3240, due: '2027-02-10', channel: 'wa', record: 'rec_new',
+    history: [H('2027-01-18', 540, 'credit', '16:40'), H('2027-01-18', 90, 'credit', '10:15'), H('2027-01-16', 610, 'credit'), H('2027-01-06', 2000, 'credit')] },
+  { id: 'imran', tag: 'D-3', owes: 2170, due: '2027-02-15', channel: 'wa', record: 'rec_ontime',
+    history: [H('2027-01-18', 370, 'credit', '15:50'), H('2027-01-17', 600, 'credit'), H('2027-01-12', 1200, 'credit'), H('2027-01-10', -1100, 'paid'), H('2027-01-03', 1100, 'credit')] },
+  { id: 'geeta', tag: 'B-110', owes: 2100, due: '2027-01-31', channel: 'wa', record: 'rec_salary',
+    history: [H('2027-01-18', 210, 'credit', '17:55'), H('2027-01-18', 130, 'credit', '11:40'), H('2027-01-12', 1760, 'credit'), H('2027-01-04', -1540, 'paid')] },
+  { id: 'meena', tag: 'C-11', owes: 1410, due: '2027-02-05', channel: 'wa', record: 'rec_late2',
+    history: [H('2027-01-18', 210, 'credit', '13:20'), H('2027-01-15', 400, 'credit'), H('2027-01-12', -600, 'paid'), H('2027-01-04', 800, 'credit'), H('2027-01-02', 600, 'credit')] },
+  { id: 'anil', tag: 'D-8', owes: 680, due: '2027-02-07', channel: 'wa', record: 'rec_ontime',
+    history: [H('2027-01-18', 180, 'credit', '12:30'), H('2027-01-13', 500, 'credit'), H('2027-01-08', -450, 'paid'), H('2027-01-02', 450, 'credit')] },
 ];
 
-export const DAY1 = '2027-01-22';
-export const MONTH_END = '2027-01-31';
+// Credit given on 18 Jan before Sunita: 11 entries, ₹2,140 (with Sunita: 12 entries, ₹2,420).
+const ENTRIES_18 = [
+  ['mohan', 140, '19:12', '2027-01-31', 'wa'], ['farida', 90, '18:48', '2027-01-25', 'wa'], ['raju', 60, '18:30', '2027-01-31', 'sms'],
+  ['geeta', 210, '17:55', '2027-01-31', 'wa'], ['suresh', 540, '16:40', '2027-02-10', 'wa'], ['imran', 370, '15:50', '2027-02-15', 'wa'],
+  ['mohan', 120, '14:10', '2027-01-31', 'wa'], ['meena', 210, '13:20', '2027-02-05', 'wa'], ['anil', 180, '12:30', '2027-02-07', 'wa'],
+  ['geeta', 130, '11:40', '2027-02-05', 'wa'], ['suresh', 90, '10:15', '2027-02-10', 'wa'],
+];
+// Credit given on 9 Feb before Sunita's request: 8 entries, ₹1,610.
+const ENTRIES_9 = [
+  ['geeta', 180, '18:31', '2027-02-28', 'wa'], ['mohan', 95, '18:10', '2027-02-28', 'wa'], ['imran', 320, '17:40', '2027-02-15', 'wa'],
+  ['suresh', 250, '16:20', '2027-02-10', 'wa'], ['meena', 305, '15:30', '2027-02-28', 'wa'], ['anil', 180, '13:15', '2027-02-28', 'wa'],
+  ['raju', 120, '12:40', '2027-02-28', 'sms'], ['suresh', 160, '11:05', '2027-02-10', 'wa'],
+];
+const toEntries = (rows) => rows.map(([id, amount, time, due, kind], i) => ({ id, amount, time, due, kind, key: id + time + i }));
+
+export const RAJU_ENTRY = { amount: 60, time: '18:30', date: '2027-01-31' };
 
 export function baseWorld() {
   const cust = {};
-  for (const c of CUSTOMERS) cust[c.id] = { ...c, history: [], paused: false };
-  cust.sunita.history = [
-    { date: '2027-01-14', amount: 940, kind: 'credit' },
-    { date: '2027-01-03', amount: 620, kind: 'credit' },
-    { date: '2026-12-31', amount: -2100, kind: 'paid' },
-  ];
-  return {
-    day: DAY1,
+  for (const c of CUSTOMERS) cust[c.id] = { ...c, history: c.history.map((h) => ({ ...h })), paused: false, late: 0 };
+  const w = {
+    day: SETUP_DAY,
+    clock: '10:30',
     onboarded: true,
     obTurn: 0, // how far the setup chat has got (see OB_TURNS)
     obTarget: 0, // the story plays the chat up to this turn
@@ -33,7 +75,9 @@ export function baseWorld() {
     cust,
     entries: [],
     planApproved: false,
+    planEdits: {},
     autoSend: false,
+    sbMode: 'full', // what the soundbox says: 'full' (amount and date), 'amount', 'off'
     limit: 1000,
     reminders: 0,
     sunitaPaid: false,
@@ -47,33 +91,103 @@ export function baseWorld() {
     upiAmount: 1840,
     shop: 'today',
     shopCust: 'sunita',
-    rajuSaved: false,
+    rajuSaved: true,
+    flashback: null, // a clock shown while the story looks back (Raju at 6:30 pm)
+    fix: null, // a corrected entry waiting for the buyer: { key, id, from, to, status }
     coDone: false,
     coLater: false,
     soundbox: null,
     toast: null,
-    seq: 0,
-    buyerNote: null, // a notification on the buyer's phone (payment receipt)
-    lastPaid: null, // the latest settlement: { id, amount, total, kind: 'upi' | 'cash' }
-    auto: null, // a scripted demo the current screen should play ('onBehalf')
+    buyerNote: null,
+    lastPaid: null,
+    auto: null, // a scripted demo the current screen should play ('onBehalf', 'ob')
     stamp: 0, // changes whenever the story jumps, so scripted demos replay
+    seq: 0,
   };
+  return w;
 }
 
-// helpers used by steps and the reducer
-function addCredit(w, id, amount, date, kind) {
+// ---------- helpers used by steps and the reducer ----------
+
+const DAY_MS = 86400000;
+export const daysBetween = (a, b) => Math.round((new Date(b + 'T12:00:00') - new Date(a + 'T12:00:00')) / DAY_MS);
+export const addDays = (iso, n) => new Date(new Date(iso + 'T12:00:00').getTime() + n * DAY_MS).toISOString().slice(0, 10);
+
+// Overdue days always follow the story date (they were frozen before).
+function refresh(w) {
+  for (const c of Object.values(w.cust)) {
+    const raw = c.owes > 0 ? daysBetween(c.due, w.day) : 0;
+    c.pastDue = Math.max(0, raw);
+    c.late = raw > GRACE ? raw : 0;
+  }
+  return w;
+}
+
+function addCredit(w, id, amount, opts = {}) {
   const c = w.cust[id];
+  const kind = opts.kind || (c.channel === 'sms' ? 'sms' : 'credit');
+  const wasZero = c.owes <= 0;
   c.owes += amount;
-  c.history = [{ date, amount, kind }, ...c.history];
-  w.entries = [{ id, amount, kind }, ...w.entries.filter((e) => e.id !== id)];
+  // the customer's promise date is the earliest one still open
+  if (opts.due && (wasZero || opts.due < c.due)) c.due = opts.due;
+  c.history = [{ date: w.day, amount, kind, time: opts.time }, ...c.history];
+  const e = { id, amount, time: opts.time, due: opts.due || c.due, kind: kind === 'sms' ? 'sms' : 'wa', key: id + (opts.time || '') + w.seq, src: opts.src };
+  w.seq += 1;
+  w.entries = [e, ...w.entries];
+  return e;
+}
+function pay(w, id, amount, date, kind = 'paid', time) {
+  const c = w.cust[id];
+  c.owes = Math.max(0, c.owes - amount);
+  c.history = [{ date, amount: -amount, kind, time }, ...c.history];
 }
 function announce(w, kind, amount, date) {
   w.seq += 1;
-  w.soundbox = { kind, amount, date, key: w.seq };
+  if (kind === 'promise' && w.sbMode === 'off') { w.soundbox = null; return; }
+  w.soundbox = { kind: kind === 'promise' && w.sbMode === 'amount' ? 'amount' : kind, amount, date, key: w.seq };
 }
 function toast(w, key, vars) {
   w.seq += 1;
   w.toast = { key, vars, id: w.seq };
+}
+// a settled bill always sends the buyer a receipt: WhatsApp (shown as a notification) or SMS
+function receipt(w, id, amount, kind) {
+  w.lastPaid = { id, amount, total: w.cust[id].owes, kind };
+  w.seq += 1;
+  if (w.cust[id].channel === 'wa') w.buyerNote = { id, kind, key: w.seq };
+}
+function saveRaju(w, date) {
+  if (!w.rajuSaved) {
+    const c = w.cust.raju;
+    c.owes += RAJU_ENTRY.amount;
+    c.due = date || RAJU_ENTRY.date;
+    c.history = [{ date: DAY1, amount: RAJU_ENTRY.amount, kind: 'sms', time: RAJU_ENTRY.time }, ...c.history];
+    const e = { id: 'raju', amount: RAJU_ENTRY.amount, time: RAJU_ENTRY.time, due: c.due, kind: 'sms', key: 'raju-1830' };
+    // keep "Today" in time order
+    w.entries = [...w.entries, e].sort((a, b) => (b.time || '').localeCompare(a.time || ''));
+  }
+  w.rajuSaved = true;
+}
+function unsaveRaju(w) {
+  if (!w.rajuSaved) return;
+  const c = w.cust.raju;
+  c.owes -= RAJU_ENTRY.amount;
+  c.history = c.history.filter((h) => !(h.date === DAY1 && h.time === RAJU_ENTRY.time));
+  w.entries = w.entries.filter((e) => !(e.id === 'raju' && e.time === RAJU_ENTRY.time));
+  w.rajuSaved = false;
+}
+function payIn(w, amount, time = '19:38') {
+  const c = w.cust.sunita;
+  pay(w, 'sunita', amount, w.day, 'paid', time);
+  w.sunitaPaid = c.owes === 0;
+  announce(w, 'paid', amount);
+  receipt(w, 'sunita', amount, 'upi');
+}
+function undoPay(w) {
+  const c = w.cust.sunita;
+  const p = c.history.find((h) => h.kind === 'paid' && h.date === MONTH_END);
+  if (p) { c.owes -= p.amount; c.history = c.history.filter((h) => h !== p); }
+  w.sunitaPaid = false;
 }
 
 export const SECTIONS = ['sec_setup', 'sec_buyer', 'sec_shop', 'sec_ai', 'sec_default', 'sec_online'];
@@ -81,68 +195,57 @@ export const SECTIONS = ['sec_setup', 'sec_buyer', 'sec_shop', 'sec_ai', 'sec_de
 // Each step changes the world from the previous step's state.
 export const STEPS = [
   // setup is a chat: step 1 plays language, mobile OTP, PAN, bank and shop; step 2 WhatsApp, plan and QR
-  { sec: 0, apply: (w) => { w.onboarded = false; w.shop = 'onboard'; w.buyer = 'home'; w.obTurn = 0; w.obTarget = 5; w.auto = 'ob'; w.waMode = 'business'; } },
+  { sec: 0, apply: (w) => { w.day = SETUP_DAY; w.clock = '10:30'; w.onboarded = false; w.shop = 'onboard'; w.buyer = 'home'; w.obTurn = 0; w.obTarget = 5; w.auto = 'ob'; w.waMode = 'business'; } },
   { sec: 0, apply: (w) => { w.shop = 'onboard'; w.obTurn = 5; w.obTarget = 8; w.auto = 'ob'; w.waMode = 'business'; } },
-  { sec: 1, apply: (w) => { w.onboarded = true; w.waMode = 'business'; w.shop = 'today'; w.buyer = 'home'; w.auto = null; w.obTurn = 8; } },
-  { sec: 1, apply: (w) => { w.buyer = 'camera'; } },
+  // 18 Jan, 7:30 pm at the counter. The day's earlier credit is already in the book.
+  { sec: 1, apply: (w) => { w.day = DAY1; w.clock = '7:30'; w.onboarded = true; w.obTurn = 8; w.auto = null; w.shop = 'today'; w.buyer = 'home'; w.entries = toEntries(ENTRIES_18); } },
+  { sec: 1, apply: (w) => { w.buyer = 'camera'; w.clock = '7:31'; } },
   { sec: 1, apply: (w) => { w.buyer = 'waPromise'; } },
-  { sec: 2, apply: (w) => { addCredit(w, 'sunita', 280, DAY1, 'credit'); w.buyerDate = '2027-01-31'; w.buyer = 'waRecorded'; w.shop = 'today'; announce(w, 'promise', 280, '2027-01-31'); } },
-  // Raju has a keypad phone: Ramesh records the credit for him; the screen plays it and then saves.
-  { sec: 2, apply: (w) => { w.buyerDevice = 'keypad'; w.buyer = w.rajuSaved ? 'smsEntry' : 'inbox'; w.shop = 'addCredit'; w.auto = 'onBehalf'; w.soundbox = null; } },
-  { sec: 2, apply: (w) => { saveRaju(w, '2027-02-05', DAY1); w.auto = null; w.day = MONTH_END; w.buyerDevice = 'smart'; w.buyer = 'home'; w.shop = 'customers'; w.entries = []; } },
+  { sec: 2, apply: (w) => { addCredit(w, 'sunita', 280, { time: '19:31', due: '2027-01-31', src: 'soundbox' }); w.buyerDate = '2027-01-31'; w.buyer = 'waRecorded'; w.shop = 'today'; w.clock = '7:32'; announce(w, 'promise', 280, '2027-01-31'); } },
+  // Looking back to 6:30 pm: Raju has a keypad phone, so Ramesh records his ₹60 for him.
+  { sec: 2, apply: (w) => { unsaveRaju(w); w.flashback = '6:30'; w.buyerDevice = 'keypad'; w.buyer = 'inbox'; w.shop = 'addCredit'; w.auto = 'onBehalf'; w.soundbox = null; } },
+  // 1 Feb, 9:15 am: month-end. Geeta paid her ₹210 on 30 Jan.
+  { sec: 2, apply: (w) => {
+    saveRaju(w); w.flashback = null; w.auto = null;
+    pay(w, 'geeta', 210, '2027-01-30'); w.cust.geeta.due = '2027-02-05';
+    w.day = MONTH_END; w.clock = '9:15'; w.buyerDevice = 'smart'; w.buyer = 'home'; w.shop = 'customers'; w.entries = [];
+  } },
   { sec: 3, apply: (w) => { w.shop = 'plan'; } },
-  { sec: 3, apply: (w) => { w.planApproved = true; w.shop = 'plan'; toast(w, 'plan_approved'); } },
-  { sec: 3, apply: (w) => { w.reminders = 1; w.buyer = 'waReminder'; w.shop = 'customer'; w.shopCust = 'sunita'; w.toast = null; } },
-  { sec: 3, apply: (w) => { payIn(w, 1840); w.buyer = 'upiDone'; w.shop = 'customer'; w.learned = true; } },
-  { sec: 4, apply: (w) => { undoPay(w); w.reminders = 2; w.buyer = 'waReminder2'; w.shop = 'alert'; w.soundbox = null; w.learned = false; } },
-  { sec: 4, apply: (w) => { w.request = { id: 'sunita', amount: 350 }; w.buyer = 'waAskMore'; w.shop = 'approval'; announce(w, 'chime'); } },
-  { sec: 4, apply: (w) => { w.request = null; w.requestDone = 'no'; w.buyer = 'waAskMore'; w.limit = 500; w.shop = 'settings'; w.soundbox = null; toast(w, 'limit_changed', { limit: 500 }); } },
+  { sec: 3, apply: (w) => { w.planApproved = true; w.shop = 'plan'; toast(w, 'plan_approved', { n: 3 }); } },
+  { sec: 3, apply: (w) => { w.reminders = 1; w.clock = '7:00'; w.buyer = 'waReminder'; w.shop = 'customer'; w.shopCust = 'sunita'; w.toast = null; } },
+  { sec: 3, apply: (w) => { payIn(w, 1840); w.clock = '7:38'; w.buyer = 'upiDone'; w.shop = 'customer'; w.learned = true; } },
+  // Ending B. The others the AI chose to wait for paid by themselves; Farida paid ₹1,000 when asked.
+  { sec: 4, apply: (w) => {
+    undoPay(w); w.learned = false; w.buyerNote = null; w.lastPaid = null;
+    pay(w, 'raju', 450, '2027-02-02'); pay(w, 'mohan', 620, '2027-02-02'); pay(w, 'farida', 1000, '2027-02-03');
+    pay(w, 'geeta', 1890, '2027-02-04'); pay(w, 'meena', 1410, '2027-02-05'); pay(w, 'anil', 680, '2027-02-06');
+    w.day = DAY_ALERT; w.clock = '9:10'; w.reminders = 2; w.buyer = 'waReminder2'; w.shop = 'alert'; w.soundbox = null;
+  } },
+  // 9 Feb, 6:45 pm: Sunita is back at the counter and asks for ₹250 more.
+  { sec: 4, apply: (w) => {
+    w.alertDone = true; w.day = DAY_ASK; w.clock = '6:45'; w.entries = [];
+    for (const [id, amount, time, due] of [...ENTRIES_9].reverse()) addCredit(w, id, amount, { time, due });
+    w.request = { id: 'sunita', amount: 250 }; w.buyer = 'waAskMore'; w.shop = 'approval'; announce(w, 'chime');
+  } },
+  { sec: 4, apply: (w) => { w.request = null; w.requestDone = 'part'; w.buyer = 'waAskMore'; w.limit = 500; w.shop = 'settings'; w.clock = '6:47'; w.soundbox = null; toast(w, 'limit_changed', { limit: 500 }); } },
   { sec: 5, apply: (w) => { w.buyer = 'waDist'; w.shop = 'checkout'; w.coLater = true; w.coDone = false; w.toast = null; } },
 ];
-
-function saveRaju(w, date, day) {
-  if (!w.rajuSaved) addCredit(w, 'raju', 150, day, 'sms');
-  if (date) w.cust.raju.due = date;
-  w.rajuSaved = true;
-}
-
-// a settled bill always sends the buyer a receipt: WhatsApp (shown as a notification) or SMS
-function receipt(w, id, amount, kind) {
-  w.lastPaid = { id, amount, total: w.cust[id].owes, kind };
-  w.seq += 1;
-  if (w.cust[id].channel === 'wa') w.buyerNote = { id, kind, key: w.seq };
-}
-
-function payIn(w, amount) {
-  const c = w.cust.sunita;
-  c.owes = Math.max(0, c.owes - amount);
-  c.history = [{ date: w.day, amount: -amount, kind: 'paid' }, ...c.history];
-  w.sunitaPaid = c.owes === 0;
-  announce(w, 'paid', amount);
-  receipt(w, 'sunita', amount, 'upi');
-}
-function undoPay(w) {
-  const c = w.cust.sunita;
-  const p = c.history.find((h) => h.kind === 'paid' && h.date === w.day);
-  if (p) { c.owes -= p.amount; c.history = c.history.filter((h) => h !== p); }
-  w.sunitaPaid = false;
-}
 
 const clone = (w) => JSON.parse(JSON.stringify(w));
 
 export function worldAt(stepIdx) {
   const w = baseWorld();
   for (let i = 0; i < stepIdx; i++) STEPS[i].apply(w);
-  // the soundbox and toasts belong only to the step that makes them
+  // the soundbox, toasts and notifications belong only to the step that makes them
   w.soundbox = null;
   w.toast = null;
   w.buyerNote = null;
   STEPS[stepIdx].apply(w);
-  return w;
+  return refresh(w);
 }
 
 export function reducer(state, a) {
-  if (a.type === 'set') return a.world;
+  if (a.type === 'set') return refresh(a.world);
   const w = clone(state);
   switch (a.type) {
     case 'buyer':
@@ -154,7 +257,7 @@ export function reducer(state, a) {
         break;
       }
       if (a.device === 'smart' && w.buyerDevice !== 'smart') {
-        w.buyerDevice = 'smart'; w.buyer = a.screen || 'home';
+        w.buyerDevice = 'smart'; w.buyer = a.screen || 'home'; w.flashback = null;
         if (w.shop === 'addCredit' && !w.rajuSaved) w.shop = 'today';
         w.auto = null;
         break;
@@ -162,66 +265,109 @@ export function reducer(state, a) {
       w.buyer = a.screen; if (a.device) w.buyerDevice = a.device; break;
     case 'shop': w.shop = a.screen; if (a.cust) w.shopCust = a.cust; w.auto = null; break;
     case 'pickDate': {
-      if (!w.entries.find((e) => e.id === 'sunita')) addCredit(w, 'sunita', 280, w.day, 'credit');
+      if (!w.entries.find((e) => e.id === 'sunita' && e.src === 'soundbox')) addCredit(w, 'sunita', 280, { time: '19:31', due: a.date, src: 'soundbox' });
       w.buyerDate = a.date; w.cust.sunita.due = a.date; w.buyer = 'waRecorded'; w.shop = 'today';
       announce(w, 'promise', 280, a.date);
       break;
     }
     case 'pay': payIn(w, a.amount); w.buyer = 'upiDone'; w.learned = a.amount >= 1840; if (a.sms) w.buyer = 'smsPaid'; break;
     case 'payRaju': {
-      const c = w.cust.raju; const amt = c.owes; c.owes = 0;
-      c.history = [{ date: w.day, amount: -amt, kind: 'paid' }, ...c.history];
+      const c = w.cust.raju; const amt = c.owes;
+      pay(w, 'raju', amt, w.day);
       receipt(w, 'raju', amt, 'upi');
       w.buyer = 'smsPaid'; announce(w, 'paid', amt); break;
     }
     case 'upi': w.upiAmount = a.amount; w.buyer = 'upi'; break;
-    case 'moreTime': w.buyer = 'waNewDate'; w.cust.sunita.due = '2027-02-07'; break;
-    case 'approvePlan': w.planApproved = true; toast(w, 'plan_approved'); break;
+    case 'moreTime': w.buyer = 'waNewDate'; w.cust.sunita.due = addDays(w.cust.sunita.due, 7); break;
+    case 'approvePlan': {
+      w.planApproved = true;
+      const n = Object.values(w.cust).filter((c) => planAct(w, c).act === 'remind').length;
+      toast(w, 'plan_approved', { n }); break;
+    }
+    case 'planEdit': w.planEdits = { ...w.planEdits, [a.id]: { ...(w.planEdits[a.id] || {}), ...a.edit } }; w.planApproved = false; break;
     case 'remind': toast(w, 'reminder_sent', { name: a.id }); w.reminders += a.id === 'sunita' ? 1 : 0; break;
-    case 'pause': w.cust[a.id].paused = !w.cust[a.id].paused; break;
+    case 'pause': w.cust[a.id].paused = !w.cust[a.id].paused; toast(w, w.cust[a.id].paused ? 'stopped_for' : 'resumed_for', { name: a.id }); break;
+    case 'call': toast(w, 'calling', { name: a.id }); break;
+    case 'moreDays': {
+      const c = w.cust[a.id]; c.due = addDays(w.day, 7); toast(w, 'more_days_done', { name: a.id, date: c.due }); break;
+    }
     case 'cash': {
       // cash settles the whole tab, and the buyer gets a receipt
       const c = w.cust[a.id]; const amt = c.owes;
       if (amt <= 0) break;
-      c.owes = 0;
-      c.history = [{ date: w.day, amount: -amt, kind: 'cash' }, ...c.history];
+      pay(w, a.id, amt, w.day, 'cash');
       if (a.id === 'sunita') { w.sunitaPaid = true; w.buyerDevice = 'smart'; }
       receipt(w, a.id, amt, 'cash');
       if (a.id === 'raju') { w.buyerDevice = 'keypad'; w.buyer = 'smsCash'; }
       toast(w, 'cash_receipt', { name: a.id });
       break;
     }
-    case 'openNote': w.buyer = a.kind === 'cash' ? 'waCash' : 'waPaid'; w.buyerNote = null; break;
-    case 'clearNote': if (w.buyerNote && w.buyerNote.key === a.key) w.buyerNote = null; break;
-    case 'saveRaju':
-      saveRaju(w, a.date, w.day);
-      w.auto = null; w.buyerDevice = 'keypad'; w.buyer = 'smsEntry'; toast(w, 'saved_sms', { name: 'raju' }); break;
+    case 'fixEntry': {
+      // "Wrong amount?": Ramesh corrects an entry; the buyer is asked to confirm
+      const e = w.entries.find((x) => x.key === a.key);
+      if (!e) break;
+      const c = w.cust[e.id]; const delta = a.amount - e.amount;
+      c.owes = Math.max(0, c.owes + delta);
+      const h = c.history.find((x) => x.date === w.day && x.amount === e.amount && x.time === e.time);
+      if (h) h.amount = a.amount;
+      w.fix = { key: e.key, id: e.id, from: e.amount, to: a.amount, status: 'pending' };
+      if (a.amount <= 0) { w.entries = w.entries.filter((x) => x.key !== e.key); c.history = c.history.filter((x) => x !== h); }
+      else e.amount = a.amount;
+      w.seq += 1;
+      if (c.channel === 'wa') w.buyerNote = { id: e.id, kind: 'fix', key: w.seq };
+      toast(w, a.amount <= 0 ? 'fix_removed' : 'fix_sent', { name: e.id, amount: a.amount });
+      break;
+    }
+    case 'fixReply': if (w.fix) { w.fix.status = a.ok ? 'ok' : 'disputed'; toast(w, a.ok ? 'fix_okd' : 'fix_badd', { name: w.fix.id }); } break;
     case 'alert': w.alertDone = true; toast(w, 'alert_done', { amount: '₹900' }); break;
-    case 'request': w.request = { id: 'sunita', amount: 350 }; w.shop = 'approval'; w.buyer = 'waAskMore'; w.requestDone = null; announce(w, 'chime'); break;
+    case 'request': w.request = { id: 'sunita', amount: 250 }; w.shop = 'approval'; w.buyer = 'waAskMore'; w.requestDone = null; announce(w, 'chime'); break;
     case 'decide': {
-      const r = w.request || { id: 'sunita', amount: 350 };
-      if (a.mode === 'yes' || a.mode === 'part') {
-        const amt = a.mode === 'yes' ? r.amount : 200;
-        addCredit(w, r.id, amt, w.day, 'credit'); w.requestDone = a.mode; toast(w, 'appr_done_yes', { name: r.id });
-      } else { w.requestDone = 'no'; toast(w, 'appr_done_no', { name: r.id }); }
+      const r = w.request || { id: 'sunita', amount: 250 };
+      if (a.mode === 'yes') { addCredit(w, r.id, r.amount, { time: '18:46' }); w.requestDone = 'yes'; toast(w, 'appr_done_yes', { name: r.id }); }
+      else if (a.mode === 'part') { w.requestDone = 'part'; toast(w, 'appr_done_part', { name: r.id, amount: '₹900' }); }
+      else { w.requestDone = 'no'; toast(w, 'appr_done_no', { name: r.id }); }
       w.request = null; break;
     }
     case 'limit': w.limit = a.value; break;
-    case 'autoSend': w.autoSend = !w.autoSend; break;
+    case 'autoSend': w.autoSend = a.value ?? !w.autoSend; break;
+    case 'sbMode': w.sbMode = a.value; break;
     case 'ob': w.obTurn = a.step === 'wa' ? 5 : 0; w.obTarget = 0; w.auto = null; w.shop = 'onboard'; w.onboarded = false; if (a.mode) w.waMode = a.mode; break;
     case 'obNext': w.obTurn = Math.min(8, (w.obTurn || 0) + 1); if (a.mode) w.waMode = a.mode; break;
     case 'obMode': w.waMode = a.mode; break;
     case 'obDone': w.onboarded = true; w.shop = 'today'; w.auto = null; break;
+    case 'saveRaju':
+      saveRaju(w, a.date); w.flashback = w.flashback || null;
+      w.auto = null; w.buyerDevice = 'keypad'; w.buyer = 'smsEntry'; break;
     case 'coPick': w.coLater = a.later; break;
     case 'coPay': w.coDone = true; w.buyer = 'waDist'; break;
+    case 'openNote': w.buyer = a.kind === 'cash' ? 'waCash' : a.kind === 'fix' ? 'waFix' : 'waPaid'; w.buyerNote = null; break;
+    case 'clearNote': if (w.buyerNote && w.buyerNote.key === a.key) w.buyerNote = null; break;
     case 'clearSoundbox': w.soundbox = null; break;
     case 'clearToast': if (w.toast && w.toast.id === a.id) w.toast = null; break;
     default: return state;
   }
-  return w;
+  return refresh(w);
 }
 
-// numbers the screens need
+// ---------- the AI's plan ----------
+// For each customer whose promise date has come, the AI picks an action, a time and a reason.
+// Customers not due yet wait. Ramesh can change any line (planEdits); the plan uses his change.
+const PROFILE = {
+  farida: { act: 'remind', time: 'tm_11am', ask: 1000, why: 'pl_farida_r' },
+  sunita: { act: 'remind', time: 'tm_7pm', why: 'pl_sunita_r' },
+  raju: { act: 'remind', time: 'tm_6pm', why: 'pl_raju_r' },
+  mohan: { act: 'wait', why: 'pl_mohan_r' },
+  geeta: { act: 'wait', why: 'pl_geeta_r' },
+};
+export function planAct(w, c) {
+  if (c.owes <= 0) return { act: 'none' };
+  const edit = (w.planEdits || {})[c.id];
+  if (c.due > w.day) return { act: 'wait', notDue: true, ...(edit || {}) };
+  const base = PROFILE[c.id] || { act: 'remind', time: 'tm_10am', why: 'pl_default_r' };
+  return { ...base, ...(edit || {}), edited: !!edit };
+}
+
+// numbers the screens need, all worked out from the book and the story date
 export function totals(w) {
   const list = Object.values(w.cust);
   const owing = list.filter((c) => c.owes > 0);
@@ -236,5 +382,24 @@ export function totals(w) {
     else if (c.late <= 30) buckets.b2 += c.owes;
     else buckets.b3 += c.owes;
   }
-  return { list, owing, total, overdue, overdueSum, newToday, buckets };
+  // paid back since 1 Jan (by UPI or cash), up to the story date
+  const pays = list.flatMap((c) => c.history.filter((h) => h.amount < 0 && h.date >= '2027-01-01' && h.date <= w.day));
+  const paidSince = pays.reduce((s, h) => s - h.amount, 0);
+  const paidToday = pays.filter((h) => h.date === w.day).reduce((s, h) => s - h.amount, 0);
+  const due7 = owing.filter((c) => c.due > w.day && daysBetween(w.day, c.due) <= 7).reduce((s, c) => s + c.owes, 0);
+  return { list, owing, total, overdue, overdueSum, newToday, buckets, paidSince, paidCount: pays.length, paidToday, due7 };
+}
+
+// credit given and paid back per week, for the six weeks up to the story date
+export function weeks(w, n = 6) {
+  const out = [];
+  for (let i = n - 1; i >= 0; i--) {
+    const end = addDays(w.day, -7 * i); const start = addDays(end, -6);
+    let given = 0; let back = 0;
+    for (const c of Object.values(w.cust)) for (const h of c.history) {
+      if (h.date >= start && h.date <= end) { if (h.amount > 0) given += h.amount; else back -= h.amount; }
+    }
+    out.push({ start, end, given, back });
+  }
+  return out;
 }

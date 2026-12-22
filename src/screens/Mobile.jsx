@@ -3,7 +3,7 @@ import { Icon, Avatar, Toast } from '../components/Frames.jsx';
 import DatePicker from '../components/DatePicker.jsx';
 import usePhases from '../components/usePhases.js';
 import { rupees, LANGS, bcpOf } from '../i18n/index.js';
-import { totals } from '../world.js';
+import { totals, RAJU_ENTRY } from '../world.js';
 import { planItems, statusLine, owingSorted, historyLine, initial, LETTER_COLORS, Checkout } from './Shared.jsx';
 import OnboardChat from './OnboardChat.jsx';
 
@@ -67,9 +67,42 @@ function CustRow({ p, t, c, onClick, highlight, right, sub }) {
   );
 }
 
+// clock time for an entry, e.g. '19:31' -> '7:31 pm'
+export function clock12(hm) {
+  if (!hm) return '';
+  const [h, m] = hm.split(':').map(Number);
+  return ((h % 12) || 12) + ':' + String(m).padStart(2, '0') + (h < 12 ? ' am' : ' pm');
+}
+
+// "Wrong amount?": Ramesh corrects today's entry; the buyer gets a WhatsApp to confirm.
+function FixSheet({ p, w, d, t, entry, onClose }) {
+  const [amt, setAmt] = useState(entry.amount);
+  const name = t.who(entry.id);
+  return (
+    <div className="sheet-wrap" onClick={onClose}>
+      <div className={p === 'ios' ? 'i-sheet' : 'a-sheet'} onClick={(e) => e.stopPropagation()} role="dialog" aria-label={t('fix_title')}>
+        <div className="grab" />
+        <h3>{t('fix_title')}</h3>
+        <p className="muted small">{name} · {w.cust[entry.id].tag} · {t('via_wa')} · {clock12(entry.time)}</p>
+        <div className="fix-amt">
+          <button aria-label="−10" onClick={() => setAmt(Math.max(0, amt - 10))}>−</button>
+          <b>{rupees(amt)}</b>
+          <button aria-label="+10" onClick={() => setAmt(amt + 10)}>+</button>
+        </div>
+        <p className="muted small">{t('fix_note', { name })}</p>
+        <Btn p={p} onClick={() => { d({ type: 'fixEntry', key: entry.key, amount: amt }); onClose(); }}>{t('fix_save', { name })}</Btn>
+        <Btn p={p} kind="text danger" onClick={() => { d({ type: 'fixEntry', key: entry.key, amount: 0 }); onClose(); }}>{t('fix_remove')}</Btn>
+        <Btn p={p} kind="text" onClick={onClose}>{t('dp_cancel')}</Btn>
+      </div>
+    </div>
+  );
+}
+
 function Today({ p, w, d, t }) {
   const T = totals(w);
-  const paidToday = Object.values(w.cust).reduce((s, c) => s + c.history.filter((h) => (h.kind === 'paid' || h.kind === 'cash') && h.date === w.day).reduce((a, h) => a - h.amount, 0), 0);
+  const [fixing, setFixing] = useState(null);
+  const shown = w.entries.slice(0, 5);
+  const more = w.entries.length - shown.length;
   return (
     <>
       <Top p={p} title={p === 'ios' ? t('today') : t('shop')} sub={p === 'ios' ? t('shop') : null}
@@ -85,27 +118,25 @@ function Today({ p, w, d, t }) {
             <button className="link" onClick={() => d({ type: 'shop', screen: 'plan' })}>{t('see_plan')} ›</button>
           </div>
         </div>
-        {w.entries.length > 0 || T.newToday > 0 || paidToday > 0 ? (
-          <div className="two-stats">
-            <div><div className="muted small">{t('new_credit_today')}</div><b>{rupees(T.newToday)}</b></div>
-            <div><div className="muted small">{t('paid_today')}</div><b className="good">{rupees(paidToday)}</b></div>
-          </div>
-        ) : null}
-        <div className={p === 'ios' ? 'i-section' : 'a-section'}>{t('new_credit')}</div>
+        <div className={p === 'ios' ? 'i-section' : 'a-section'}>{t('credit_today')} · {rupees(T.newToday)} · {t('n_entries', { n: w.entries.length })}</div>
         <div className={p === 'ios' ? 'i-group' : 'a-group'}>
           {w.entries.length === 0 && <div className="empty">{t('no_entries')}</div>}
-          {w.entries.map((e, i) => {
+          {shown.map((e) => {
             const c = w.cust[e.id];
+            const fixed = w.fix && w.fix.key === e.key ? w.fix : null;
+            const sub = (e.src === 'soundbox' ? t('heard_sb') + ' · ' : '') + t('promised_at', { date: t.date(e.due), time: clock12(e.time) }) + (e.kind === 'sms' ? ' · SMS' : '');
             return (
-              <div key={e.id}>
-                <CustRow p={p} t={t} c={c} highlight={i === 0} right={rupees(e.amount)}
-                  sub={e.kind === 'sms' ? t('added_you') : t('promised', { date: t.date(c.due) }) + ' · ' + t('via_wa')}
+              <div key={e.key} className={e.src === 'soundbox' ? 'entry-new' : ''}>
+                <CustRow p={p} t={t} c={c} highlight={e.src === 'soundbox'} right={rupees(e.amount)} sub={sub}
                   onClick={() => d({ type: 'shop', screen: 'customer', cust: e.id })} />
-                {i === 0 && e.kind !== 'sms' && <button className="link small wrong">{t('wrong_amount')}</button>}
+                {e.src === 'soundbox' && !fixed && <button className="link small wrong" onClick={() => setFixing(e)}>{t('wrong_amount')}</button>}
+                {fixed && <div className={'fix-status ' + fixed.status}>{fixed.status === 'ok' ? t('fix_okd', { name: t.who(e.id) }) : fixed.status === 'disputed' ? t('fix_badd', { name: t.who(e.id) }) : t('fix_wait', { name: t.who(e.id), from: rupees(fixed.from), to: rupees(fixed.to) })}</div>}
               </div>
             );
           })}
+          {more > 0 && <div className="more-row muted small">{t('more_entries', { n: more })}</div>}
         </div>
+        {T.paidToday > 0 && <div className="muted small" style={{ padding: '0 6px' }}>{t('paid_today')}: <b className="good">{rupees(T.paidToday)}</b></div>}
         {w.request && (
           <button className={(p === 'ios' ? 'i-card' : 'a-card') + ' alertcard'} onClick={() => d({ type: 'shop', screen: 'approval' })}>
             <span className="warnicon"><Icon name="warn" size={18} color="#B3261E" /></span>
@@ -115,11 +146,13 @@ function Today({ p, w, d, t }) {
         )}
       </div>
       {p === 'android' && <button className="a-fab" onClick={() => d({ type: 'shop', screen: 'addCredit' })}><Icon name="plus" size={20} color="#fff" width={2.6} />{t('add_credit')}</button>}
+      {fixing && <FixSheet p={p} w={w} d={d} t={t} entry={fixing} onClose={() => setFixing(null)} />}
     </>
   );
 }
 
 function Customers({ p, w, d, t }) {
+  const T = totals(w);
   const [filter, setFilter] = React.useState('all');
   const list = owingSorted(w).filter((c) => filter === 'all' || c.late > 0);
   return (
@@ -131,10 +164,16 @@ function Customers({ p, w, d, t }) {
         ))}
       </div>
       <div className="scroll">
+        <div className={p === 'ios' ? 'i-card' : 'a-hero'}>
+          <div className="muted small">{t('due_month')}</div>
+          <div className="big-amt">{rupees(T.total)}</div>
+          <div className="muted small">{t('from_n', { n: T.owing.length, paid: rupees(T.paidSince) })}</div>
+        </div>
         <div className={p === 'ios' ? 'i-group' : 'a-group'}>
           {list.map((c) => <CustRow key={c.id} p={p} t={t} c={c} onClick={() => d({ type: 'shop', screen: 'customer', cust: c.id })} />)}
         </div>
       </div>
+      {!w.planApproved && T.owing.some((c) => c.due <= w.day) && <div className="foot"><Btn p={p} onClick={() => d({ type: 'shop', screen: 'plan' })}>{t('see_todays_plan')}</Btn></div>}
     </>
   );
 }
@@ -150,7 +189,7 @@ function Customer({ p, w, d, t }) {
           <div className="big-amt">{rupees(c.owes)}</div>
           <div className="muted small">{statusLine(t, c)}</div>
         </div>
-        {w.learned && c.id === 'sunita' && <div className="learned"><Icon name="spark" size={16} color="#0F7A45" />{t('learned', { name: t.who('sunita') })}</div>}
+        {w.learned && c.id === 'sunita' && <div className="learned"><Icon name="spark" size={16} color="#0F7A45" />{t('learned')}</div>}
         <div className={p === 'ios' ? 'i-section' : 'a-section'}>{t('history')}</div>
         <div className={p === 'ios' ? 'i-group' : 'a-group'}>
           {c.history.slice(0, 5).map((h, i) => (
@@ -167,7 +206,7 @@ function Customer({ p, w, d, t }) {
         <div className="foot">
           <Btn p={p} onClick={() => d({ type: 'remind', id: c.id })}>{t('send_reminder')}</Btn>
           <div className="btnrow">
-            <Btn p={p} kind="tonal">{t('call')}</Btn>
+            <Btn p={p} kind="tonal" onClick={() => d({ type: 'call', id: c.id })}>{t('call')}</Btn>
             <Btn p={p} kind="outline" onClick={() => d({ type: 'cash', id: c.id })}>{t('record_cash')}</Btn>
           </div>
           <Btn p={p} kind="text danger" onClick={() => d({ type: 'pause', id: c.id })}>{c.paused ? t('resume_rem') : t('stop_rem')}</Btn>
@@ -179,56 +218,86 @@ function Customer({ p, w, d, t }) {
   );
 }
 
+// The AI's plan. "Edit" lets Ramesh change any line: remind or wait, and the time.
+const TIMES = ['tm_10am', 'tm_11am', 'tm_6pm', 'tm_7pm'];
 function Plan({ p, w, d, t }) {
-  const { items, others } = planItems(w, t);
+  const { items, others, remind, wait } = planItems(w, t);
+  const [editing, setEditing] = useState(false);
+  const seg = p === 'ios' ? 'i-seg' : 'a-seg';
   return (
     <>
       <Top p={p} title={t('ai_plan')} sub={t('plan_sub', { date: t.date(w.day), n: items.length })} />
+      <div className="plan-counts"><span className="pc blue">{t('pc_remind', { n: remind })}</span><span className="pc grey">{t('pc_wait', { n: wait })}</span></div>
       <div className="scroll">
+        {items.length === 0 && <div className="empty">{t('plan_none')}</div>}
         {items.map((it) => (
-          <button key={it.id} className={(p === 'ios' ? 'i-card' : 'a-card') + ' plan'} onClick={() => d({ type: 'shop', screen: 'customer', cust: it.id })}>
-            <div className="row-between"><b>{t.who(it.id)}</b><b>{rupees(it.amount)}</b></div>
-            <div className={'plan-act ' + it.tone}>{it.action}</div>
-            <div className="muted small">{t('why')} {it.why}</div>
-          </button>
+          <div key={it.id} className={(p === 'ios' ? 'i-card' : 'a-card') + ' plan' + (editing ? ' editing' : '')}>
+            <button className="plan-head" onClick={() => !editing && d({ type: 'shop', screen: 'customer', cust: it.id })}>
+              <div className="row-between"><b>{t.who(it.id)}</b><b>{rupees(it.amount)}</b></div>
+              <div className={'plan-act ' + it.tone}>{it.action}</div>
+              <div className="muted small">{t('why')} {it.why}</div>
+              {it.edited && <div className="edited-tag">{t('edited_you')}</div>}
+            </button>
+            {editing && (
+              <div className="plan-edit">
+                <div className={seg} role="group" aria-label={t.who(it.id)}>
+                  <button className={it.act === 'remind' ? 'on' : ''} onClick={() => d({ type: 'planEdit', id: it.id, edit: { act: 'remind', time: it.time || 'tm_10am' } })}>{t('act_remind')}</button>
+                  <button className={it.act === 'wait' ? 'on' : ''} onClick={() => d({ type: 'planEdit', id: it.id, edit: { act: 'wait' } })}>{t('act_wait')}</button>
+                </div>
+                {it.act === 'remind' && (
+                  <div className="time-chips">
+                    {TIMES.map((tm) => <button key={tm} className={it.time === tm ? 'on' : ''} onClick={() => d({ type: 'planEdit', id: it.id, edit: { act: 'remind', time: tm } })}>{t(tm)}</button>)}
+                  </div>
+                )}
+              </div>
+            )}
+          </div>
         ))}
         {others > 0 && <div className="muted small center">{t('others_nothing', { n: others })}</div>}
+        {editing && <div className="muted small center">{t('edit_note')}</div>}
       </div>
       <div className="foot">
-        {w.planApproved ? (
-          <div className="okbar"><Icon name="check" size={18} color="#0F7A45" width={3} />{t('plan_approved')}</div>
+        {editing ? (
+          <Btn p={p} onClick={() => setEditing(false)}>{t('edit_done')}</Btn>
+        ) : w.planApproved ? (
+          <div className="okbar"><Icon name="check" size={18} color="#0F7A45" width={3} />{t('plan_approved', { n: remind })}</div>
         ) : (
           <>
             <Btn p={p} onClick={() => d({ type: 'approvePlan' })}>{t('approve_plan')}</Btn>
-            <div className="btnrow"><Btn p={p} kind="tonal">{t('edit')}</Btn><Btn p={p} kind="tonal">{t('skip_today')}</Btn></div>
+            <div className="btnrow"><Btn p={p} kind="tonal" onClick={() => setEditing(true)}>{t('edit')}</Btn><Btn p={p} kind="tonal" onClick={() => d({ type: 'shop', screen: 'today' })}>{t('skip_today')}</Btn></div>
           </>
         )}
-        <div className="muted small center">{w.autoSend ? t('set_auto_on') : t('autosend_off')}</div>
+        {!editing && <div className="muted small center">{w.autoSend ? t('set_auto_on') : t('autosend_off')}</div>}
       </div>
     </>
   );
 }
 
+// Ending B: Sunita hasn't paid. The AI suggests a next step; Ramesh picks.
 function Alert({ p, w, d, t }) {
   const c = w.cust.sunita;
   return (
     <>
-      <Top p={p} title={t('alert_title', { name: t.who('sunita') })} back={t('today')} onBack={() => d({ type: 'shop', screen: 'today' })} />
+      <Top p={p} title={t('needs_attention')} back={t('today')} onBack={() => d({ type: 'shop', screen: 'today' })} />
       <div className="scroll">
-        <div className={(p === 'ios' ? 'i-card' : 'a-outline') + ' warnbox'}>
-          <Icon name="warn" size={20} color="#B3261E" />
-          <div>{t('alert_body', { amount: rupees(c.owes) })}</div>
+        <div className={(p === 'ios' ? 'i-card' : 'a-outline') + ' warnbox col'}>
+          <b>{t.who('sunita')} · {c.tag}</b>
+          <div className="amber-t">{t('alert_late', { amount: rupees(c.owes), n: c.pastDue })}</div>
+          <div className="muted small">{t('alert_body')}</div>
+          <div className="suggest"><b>{t('alert_suggest')}:</b> {t('alert_sugg_v', { amount: rupees(900) })}</div>
         </div>
-        <div className={p === 'ios' ? 'i-section' : 'a-section'}>{t('alert_suggest')}</div>
-        <div className={p === 'ios' ? 'i-card' : 'a-card'}>
-          <div className="plan-act red">{t('alert_ask', { amount: rupees(900) })}</div>
-          <div className="muted small">{t('why')} {t('alert_why')}</div>
-        </div>
+        {w.alertDone && <div className="rulebar">{t('alert_rule', { name: t.who('sunita'), limit: rupees(w.limit) })}</div>}
       </div>
       <div className="foot">
-        {w.alertDone ? <div className="okbar"><Icon name="check" size={18} color="#0F7A45" width={3} />{t('alert_done', { amount: rupees(900) })}</div>
-          : <Btn p={p} onClick={() => d({ type: 'alert' })}>{t('alert_send')}</Btn>}
-        <div className="btnrow"><Btn p={p} kind="tonal">{t('alert_call')}</Btn><Btn p={p} kind="tonal">{t('alert_wait')}</Btn></div>
+        <div className="btnrow">
+          <Btn p={p} kind="tonal" onClick={() => d({ type: 'call', id: 'sunita' })}>{t('alert_call')}</Btn>
+          {w.alertDone ? <div className="okbar grow"><Icon name="check" size={16} color="#0F7A45" width={3} />{t('alert_done', { amount: rupees(900) })}</div>
+            : <Btn p={p} onClick={() => d({ type: 'alert' })}>{t('alert_ask_btn', { amount: rupees(900) })}</Btn>}
+        </div>
+        <div className="btnrow">
+          <Btn p={p} kind="tonal" onClick={() => d({ type: 'moreDays', id: 'sunita' })}>{t('alert_more')}</Btn>
+          <Btn p={p} kind="tonal" onClick={() => d({ type: 'pause', id: 'sunita' })}>{c.paused ? t('resume_rem') : t('alert_stop')}</Btn>
+        </div>
         {!w.request && <Btn p={p} kind="text" onClick={() => d({ type: 'request' })}>{t('st14_t')} →</Btn>}
       </div>
     </>
@@ -245,10 +314,10 @@ function Approval({ p, w, d, t }) {
           <div className={p === 'ios' ? 'i-sheet' : 'a-sheet'}>
             <div className="grab" />
             <h3>{t('appr_title')}</h3>
-            <p>{t('appr_body', { name: t.who(r.id), amount: rupees(r.amount) })}</p>
-            <p className="bad">{t('appr_over', { owed: rupees(w.cust[r.id].owes), limit: rupees(w.limit) })}</p>
-            <Btn p={p} onClick={() => d({ type: 'decide', mode: 'yes' })}>{t('appr_yes', { amount: rupees(r.amount) })}</Btn>
-            <Btn p={p} kind="tonal" onClick={() => d({ type: 'decide', mode: 'part' })}>{t('appr_part', { part: rupees(200) })}</Btn>
+            <p>{t('appr_body', { name: t.who(r.id) + ' (' + w.cust[r.id].tag + ')', amount: rupees(r.amount) })}</p>
+            <p className="bad">{t('appr_over', { owed: rupees(w.cust[r.id].owes), n: w.cust[r.id].pastDue, limit: rupees(w.limit) })}</p>
+            <Btn p={p} kind="tonal" onClick={() => d({ type: 'decide', mode: 'yes' })}>{t('appr_yes')}</Btn>
+            <Btn p={p} onClick={() => d({ type: 'decide', mode: 'part' })}>{t('appr_part')}</Btn>
             <Btn p={p} kind="text" onClick={() => d({ type: 'decide', mode: 'no' })}>{t('appr_no')}</Btn>
           </div>
         </div>
@@ -260,6 +329,7 @@ function Approval({ p, w, d, t }) {
 function Settings({ p, w, d, t }) {
   const sec = p === 'ios' ? 'i-section' : 'a-section';
   const grp = p === 'ios' ? 'i-group' : 'a-group';
+  const seg = p === 'ios' ? 'i-seg' : 'a-seg';
   return (
     <>
       <Top p={p} title={t('settings')} sub={p === 'ios' ? t('shop') : null} />
@@ -274,17 +344,30 @@ function Settings({ p, w, d, t }) {
               <b>{rupees(w.limit)}</b>
             </div>
           </div>
-          <div className="set-item row"><div className="grow"><div>{t('set_auto')}</div><div className="muted small">{w.autoSend ? t('set_auto_on') : t('set_auto_off')}</div></div><Switch p={p} on={w.autoSend} label={t('set_auto')} onClick={() => d({ type: 'autoSend' })} /></div>
-          <div className="set-item row"><div className="grow"><div>{t('set_hours')}</div><div className="muted small">{t('set_hours_v')}</div></div><Icon name="chev" size={18} /></div>
+          <div className="set-item">
+            <div>{t('set_reminders')}</div>
+            <div className={seg + ' mt'}>
+              <button className={!w.autoSend ? 'on' : ''} onClick={() => d({ type: 'autoSend', value: false })}>{t('set_ask_first')}</button>
+              <button className={w.autoSend ? 'on' : ''} onClick={() => d({ type: 'autoSend', value: true })}>{t('set_send_auto')}</button>
+            </div>
+          </div>
+          <div className="set-item">
+            <div>{t('set_sb_says')}</div>
+            <div className={seg + ' mt'}>
+              {[['full', 'sb_full'], ['amount', 'sb_amount'], ['off', 'sb_off']].map(([v, k]) => <button key={v} className={w.sbMode === v ? 'on' : ''} onClick={() => d({ type: 'sbMode', value: v })}>{t(k)}</button>)}
+            </div>
+          </div>
+          <div className="set-item row"><div className="grow"><div>{t('set_new_limit')}</div></div><b>{rupees(3000)}</b></div>
+          <div className="set-item row"><div className="grow"><div>{t('set_hours')}</div><div className="muted small">{t('set_hours_v')}</div></div></div>
         </div>
         <div className={sec}>{t('set_lang')}</div>
         <div className={grp}>
           <div className="set-item row"><div className="grow"><div>{t('app_lang')}</div><div className="muted small">{(LANGS.find((l) => l.code === t.code) || LANGS[0]).label}</div></div><Icon name="chev" size={18} /></div>
           <div className="set-item row"><div className="grow"><div>{t('set_cust_msgs')}</div><div className="muted small">{t('set_cust_msgs_v')}</div></div><Icon name="chev" size={18} /></div>
         </div>
-        <div className={sec}>{t('set_sb')} · {t('set_plan')}</div>
+        <div className={sec}>{t('set_plan')}</div>
         <div className={grp}>
-          <div className="set-item row"><div className="grow"><div>{t('set_sb_announce')}</div><div className="muted small">{t('set_sb_dev')}</div></div><Switch p={p} on label={t('set_sb_announce')} /></div>
+          <div className="set-item row"><div className="grow"><div>{t('set_sb')}</div><div className="muted small">{t('set_sb_dev')}</div></div></div>
           <button className="set-item row" onClick={() => d({ type: 'ob', step: 'wa' })}><div className="grow" style={{ textAlign: 'left' }}><div>{t('set_plan')}</div><div className="muted small">{w.waMode === 'regular' ? t('set_plan_reg') : t('set_plan_biz')}</div></div><Icon name="chev" size={18} /></button>
         </div>
       </div>
@@ -294,8 +377,9 @@ function Settings({ p, w, d, t }) {
 
 // Raju has a keypad phone, so Ramesh records the credit for him. In the story this plays by itself:
 // Ramesh types 150, picks 5 Feb in the phone's own date picker, and saves; Raju gets an SMS.
-const ON_BEHALF_TIMES = [550, 800, 1050, 1650, 2450, 3150, 3400, 3950, 4200];
-const RAJU_DATE = '2027-02-05';
+const ON_BEHALF_TIMES = [550, 800, 1300, 1900, 2700, 3400, 3650, 4200, 4450];
+const RAJU_DATE = RAJU_ENTRY.date;
+const RAJU_AMT = String(RAJU_ENTRY.amount);
 
 function AddCredit({ p, w, d, t }) {
   const r = w.cust.raju;
@@ -307,20 +391,20 @@ function AddCredit({ p, w, d, t }) {
     if (auto && ph === ON_BEHALF_TIMES.length) d({ type: 'saveRaju', date: RAJU_DATE });
   }, [auto, ph]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  let amount = '150'; let shown = w.rajuSaved ? r.due : date; let pickerVal = pick;
+  let amount = RAJU_AMT; let shown = w.rajuSaved ? r.due : date; let pickerVal = pick;
   if (auto) {
-    amount = '150'.slice(0, Math.min(3, ph));
+    amount = RAJU_AMT.slice(0, Math.min(RAJU_AMT.length, ph));
     pickerVal = ph >= 4 && ph < 7 ? (ph >= 5 ? RAJU_DATE : w.day) : null;
     shown = ph >= 7 ? RAJU_DATE : null;
   }
   const grp = p === 'ios' ? 'i-group' : 'a-group';
   return (
     <>
-      <Top p={p} title={t('add_credit')} sub={t('add_for')} back={t('today')} onBack={() => d({ type: 'shop', screen: 'today' })} />
+      <Top p={p} title={t('add_credit')} sub={w.flashback ? t('earlier_at', { time: w.flashback + ' pm' }) + ' · ' + t('add_for') : t('add_for')} back={t('today')} onBack={() => d({ type: 'shop', screen: 'today' })} />
       <div className="scroll">
         <div className={grp}>
           <div className="set-item row"><span className="muted grow">{t('customer')}</span><b>{t.who('raju')} · {t('dev_keypad')}</b></div>
-          <div className={'set-item row' + (auto && ph < 3 ? ' focus' : '')}><span className="muted grow">{t('amount')}</span><b className="big-inline">₹{amount}{auto && ph < 3 && <span className="caret" />}</b></div>
+          <div className={'set-item row' + (auto && ph < 2 ? ' focus' : '')}><span className="muted grow">{t('amount')}</span><b className="big-inline">₹{amount}{auto && ph < 2 && <span className="caret" />}</b></div>
           <button className={'set-item row' + (auto && ph === 3 ? ' tap' : '')} disabled={w.rajuSaved} onClick={() => setPick(shown || RAJU_DATE)}>
             <span className="muted grow" style={{ textAlign: 'left' }}>{t('pay_by')}</span>
             <b className={shown ? '' : 'acc'}>{shown ? t.date(shown) : t('choose_date')}</b>

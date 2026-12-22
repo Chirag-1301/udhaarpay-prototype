@@ -614,3 +614,38 @@ button.obc-field { text-align: left; font: inherit; color: inherit; background: 
 .notif-body { font-size: 13px; line-height: 1.35; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
 @keyframes notifIn { from { transform: translateY(-130%); opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .notif { animation: none; } }
+.bubble.faded { opacity: .55; }
+
+/* ---------- one dataset: plan counts, Edit, corrections ---------- */
+.plan-counts { display: flex; gap: 8px; padding: 2px 16px 6px; }
+.pc { border-radius: 999px; padding: 4px 11px; font-size: 13px; font-weight: 700; }
+.pc.blue { background: #E8EEFF; color: var(--ios); } .pc.grey { background: #EEF0F4; color: #5B6475; }
+.app-android .pc.blue { background: #FFDBC8; color: #6B4426; }
+.plan-act.amber { color: #B45309; }
+.plan { text-align: left; }
+.plan-head { display: block; width: 100%; text-align: left; border: 0; background: transparent; padding: 0; font: inherit; color: inherit; cursor: pointer; }
+.plan.editing { box-shadow: inset 0 0 0 2px #C9D6FF; }
+.plan-edit { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; padding-top: 10px; border-top: 1px solid #EEF0F4; }
+.edited-tag { display: inline-block; margin-top: 6px; background: #FFF3D6; color: #7A5300; border-radius: 999px; padding: 2px 9px; font-size: 11.5px; font-weight: 700; }
+.i-seg, .a-seg { display: flex; background: #EEF0F4; border-radius: 10px; padding: 3px; gap: 3px; }
+.i-seg.mt, .a-seg.mt { margin-top: 8px; }
+.i-seg button, .a-seg button { flex: 1; border: 0; background: transparent; border-radius: 8px; padding: 7px 6px; font: inherit; font-size: 13px; font-weight: 600; color: #4F5868; cursor: pointer; }
+.i-seg button.on { background: #fff; color: var(--ios); box-shadow: 0 1px 3px rgba(0,0,0,.14); }
+.a-seg { background: #F3E7DF; border-radius: 20px; } .a-seg button { border-radius: 18px; }
+.a-seg button.on { background: var(--brown); color: #fff; }
+.time-chips { display: flex; gap: 6px; flex-wrap: wrap; }
+.time-chips button { border: 1px solid #D5DAE4; background: #fff; border-radius: 999px; padding: 5px 11px; font: inherit; font-size: 12.5px; cursor: pointer; }
+.time-chips button.on { border-color: var(--ios); color: var(--ios); background: #EEF2FD; font-weight: 700; }
+.app-android .time-chips button.on { border-color: var(--brown); color: var(--brown); background: #FFF0E7; }
+.more-row { padding: 10px 14px; text-align: center; }
+.fix-amt { display: flex; align-items: center; justify-content: center; gap: 22px; margin: 6px 0; }
+.fix-amt b { font-size: 34px; min-width: 120px; text-align: center; }
+.fix-amt button { width: 44px; height: 44px; border-radius: 22px; border: 1px solid #C9D2EE; background: #fff; font-size: 24px; color: var(--ios); cursor: pointer; }
+.app-android .fix-amt button { color: var(--brown); border-color: #D9C2B3; }
+.fix-status { margin: -4px 0 6px 62px; font-size: 12.5px; font-weight: 600; color: #7A5300; }
+.fix-status.ok { color: var(--good); } .fix-status.disputed { color: var(--bad); }
+.warnbox.col { flex-direction: column; gap: 4px; border: 2px solid #F0B35B; }
+.amber-t { color: #B45309; font-weight: 700; font-size: 15px; }
+.suggest { margin-top: 6px; background: #EEF3FF; border-radius: 10px; padding: 8px 10px; font-size: 14px; color: var(--navy); line-height: 1.35; }
+.rulebar { background: var(--navy); color: #fff; border-radius: 12px; padding: 10px 12px; font-size: 13.5px; line-height: 1.35; }
+.okbar.grow { flex: 1; justify-content: center; }

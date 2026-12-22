@@ -3,6 +3,7 @@ import { Icon, Avatar, Logo } from '../components/Frames.jsx';
 import DatePicker from '../components/DatePicker.jsx';
 import usePhases from '../components/usePhases.js';
 import { rupees, bcpOf } from '../i18n/index.js';
+import { DAY1, MONTH_END, RAJU_ENTRY } from '../world.js';
 
 function Bubble({ out, children, time, ticks, pop }) {
   return (
@@ -39,7 +40,8 @@ function WaShell({ t, os = 'ios', title, sub, initials, children, color = '#8B5E
 
 // She types 280 into the ready message, sends it, the shop's number "types", then the dates arrive.
 const PROMISE_TIMES = [650, 900, 1150, 1650, 1850, 2300, 3200];
-const PRESETS = ['2027-01-31', '2027-02-07'];
+// The shop's reply offers month-end, this week (Sunday 24 Jan) or any other date.
+const PRESETS = ['2027-01-31', '2027-01-24'];
 
 function PromiseChat({ w, d, t, os }) {
   const s = w.cust.sunita;
@@ -55,18 +57,22 @@ function PromiseChat({ w, d, t, os }) {
       accent={os === 'ios' ? '#007AFF' : '#008069'} onChange={setPicker}
       onCancel={() => setPicker(null)} onDone={() => { d({ type: 'pickDate', date: picker }); setPicker(null); }} />
   );
+  const dateLabel = (iso) => (iso === PRESETS[0] ? t('wa_month_end', { date: t.date(iso) }) : iso === PRESETS[1] ? t('wa_this_week') : t.date(iso));
   return (
     <WaShell t={t} os={os} title={shop} sub={ph === 6 ? t('wa_typing') : t('wa_biz')} draft={draft} caret={ph < 4} sendPress={ph === 4} overlay={overlay}>
-      {ph >= 5 && <Bubble out time="7:42 pm" ticks={ph >= 6 ? 'blue' : 'grey'} pop={!recorded}>{t('wa_add', { shop, amount: '₹280' })}</Bubble>}
+      <Chip>{t.date('2027-01-14')}</Chip>
+      <div className="bubble in faded">{t('wa_recorded', { amount: rupees(160), shop, date: t.date('2027-01-31'), total: rupees(1560) })}<div className="btime">6:12 pm</div></div>
+      <Chip>{t('today')}</Chip>
+      {ph >= 5 && <Bubble out time="7:31 pm" ticks={ph >= 6 ? 'blue' : 'grey'} pop={!recorded}>{t('wa_add', { shop, amount: '₹280' })}</Bubble>}
       {ph === 6 && <div className="bubble in pop" aria-label={t('wa_typing')}><span className="typing"><i /><i /><i /></span></div>}
       {ph >= 7 && (
         <Bubble pop={!recorded}>
-          {t('wa_when', { amount: '₹280' })}
+          <b>{t('wa_when')}</b>
           <div className="wa-btns">
             {PRESETS.map((iso) => (
-              <button key={iso} className={'wa-btn' + (w.buyerDate === iso ? ' on' : '')} onClick={() => d({ type: 'pickDate', date: iso })}>{t.date(iso)}</button>
+              <button key={iso} className={'wa-btn' + (w.buyerDate === iso ? ' on' : '')} onClick={() => d({ type: 'pickDate', date: iso })}>{dateLabel(iso)}</button>
             ))}
-            <button className={'wa-btn' + (custom ? ' on' : '')} onClick={() => setPicker(custom ? w.buyerDate : '2027-02-15')}>
+            <button className={'wa-btn' + (custom ? ' on' : '')} onClick={() => setPicker(custom ? w.buyerDate : '2027-02-07')}>
               <Icon name="calendar" size={15} style={{ verticalAlign: '-2px', marginRight: 6 }} />{t('wa_other_date')}
             </button>
           </div>
@@ -74,8 +80,8 @@ function PromiseChat({ w, d, t, os }) {
       )}
       {recorded && (
         <>
-          <Bubble out time="7:43 pm" ticks="blue">{t.date(w.buyerDate || '2027-01-31')}</Bubble>
-          <Bubble pop><b>{t('wa_recorded', { amount: '₹280', date: t.date(w.buyerDate || '2027-01-31'), total: rupees(s.owes) })}</b></Bubble>
+          <Bubble out time="7:31 pm" ticks="blue">{dateLabel(w.buyerDate || PRESETS[0])}</Bubble>
+          <Bubble pop><b>{t('wa_recorded', { amount: '₹280', shop, date: t.date(w.buyerDate || PRESETS[0]), total: rupees(s.owes - (w.fix && w.fix.id === 'sunita' ? w.fix.to - w.fix.from : 0)) })}</b></Bubble>
         </>
       )}
     </WaShell>
@@ -105,7 +111,10 @@ function ReceiptBanner({ w, d, t, os }) {
   }, [key]); // eslint-disable-line react-hooks/exhaustive-deps
   if (!n || n.id !== 'sunita') return null;
   const lp = w.lastPaid || { amount: 0, total: 0 };
-  const body = t(n.kind === 'cash' ? 'wa_cash' : 'wa_paid', { amount: rupees(lp.amount), shop: t('shop'), total: rupees(lp.total) });
+  const f = w.fix;
+  const body = n.kind === 'fix' && f
+    ? (f.to > 0 ? t('fix_wa', { shop: t('shop'), from: rupees(f.from), to: rupees(f.to), total: rupees(w.cust[f.id].owes) }) : t('fix_removed_wa', { shop: t('shop'), from: rupees(f.from), total: rupees(w.cust[f.id].owes) }))
+    : t(n.kind === 'cash' ? 'wa_cash' : 'wa_paid', { amount: rupees(lp.amount), shop: t('shop'), total: rupees(lp.total) });
   return (
     <button key={n.key} className={'notif ' + os} onClick={() => d({ type: 'openNote', kind: n.kind })}>
       <span className="notif-ic"><Icon name="chat" size={16} color="#fff" width={2.4} /></span>
@@ -126,7 +135,7 @@ function BuyerScreen({ w, d, t, os = 'ios' }) {
   const name = t.who('sunita');
   const reminder = (
     <>
-      <Chip>{t.date('2027-01-31')} · 7:00 pm</Chip>
+      <Chip>{t.date(MONTH_END)} · 7:00 pm</Chip>
       <Bubble>
         {t('wa_remind', { name, amount: rupees(w.sunitaPaid ? 1840 : Math.max(s.owes, 1840)), shop, date: t.date('2027-01-31') })}
         <div className="wa-btns">
@@ -142,7 +151,7 @@ function BuyerScreen({ w, d, t, os = 'ios' }) {
     case 'home':
       return (
         <div className="phone-home">
-          <div className="ph-time">7:40</div>
+          <div className="ph-time">{w.clock || '7:30'}</div>
           <div className="ph-date">{t.dateLong(w.day)}</div>
           <div className="ph-hint">{t('home_hint')}</div>
           <div className="ph-dock">
@@ -204,22 +213,52 @@ function BuyerScreen({ w, d, t, os = 'ios' }) {
     case 'waReminder2':
       return (
         <WaShell t={t} os={os} title={shop} sub={t('wa_biz')}>
-          <Chip>{t.date('2027-01-31')} · 7:00 pm</Chip>
+          <Chip>{t.date(MONTH_END)} · 7:00 pm</Chip>
           <Bubble>{t('wa_remind', { name, amount: owes, shop, date: t.date('2027-01-31') })}<div className="btime">{t('wa_seen')}</div></Bubble>
-          <Chip>{t.date('2027-02-02')} · 7:00 pm</Chip>
-          <Bubble>{t('wa_remind2', { amount: owes, shop })}<div className="btime">{t('wa_seen')}</div></Bubble>
+          <Chip>{t.date('2027-02-03')} · 7:00 pm</Chip>
+          <Bubble>{t('wa_remind2', { amount: owes, shop })}
+            <div className="wa-btns">
+              <button className="wa-btn solid" onClick={() => d({ type: 'upi', amount: s.owes || 1840 })}>{t('wa_pay', { amount: owes })}</button>
+              <button className="wa-btn" onClick={() => d({ type: 'upi', amount: 900, part: true })}>{t('wa_pay_part')}</button>
+            </div>
+            <div className="btime">{t('wa_seen')}</div></Bubble>
         </WaShell>
       );
     case 'waAskMore':
       return (
         <WaShell t={t} os={os} title={shop} sub={t('wa_biz')}>
-          <Chip>{t.date('2027-02-03')} · 11:20 am</Chip>
-          <Bubble out time="11:20 am" ticks="blue">{t('wa_add', { shop, amount: '₹350' })}</Bubble>
+          <Chip>{t.date('2027-02-09')} · 6:45 pm</Chip>
+          <Bubble out time="6:45 pm" ticks="blue">{t('wa_add', { shop, amount: '₹250' })}</Bubble>
           <Bubble>{t('wa_wait_ok')}</Bubble>
-          {w.requestDone === 'no' && <Bubble>{t('wa_declined')}</Bubble>}
-          {(w.requestDone === 'yes' || w.requestDone === 'part') && <Bubble><b>{t('wa_approved', { amount: w.requestDone === 'yes' ? '₹350' : '₹200', total: owes })}</b></Bubble>}
+          {w.requestDone === 'no' && <Bubble pop>{t('wa_declined')}</Bubble>}
+          {w.requestDone === 'yes' && <Bubble pop><b>{t('wa_approved', { amount: '₹250', total: owes })}</b></Bubble>}
+          {w.requestDone === 'part' && (
+            <Bubble pop>
+              <b>{t('wa_part_first', { amount: '₹250', part: rupees(900), total: owes })}</b>
+              <div className="wa-btns"><button className="wa-btn solid" onClick={() => d({ type: 'upi', amount: 900, part: true })}>{t('wa_pay', { amount: rupees(900) })}</button></div>
+            </Bubble>
+          )}
         </WaShell>
       );
+    case 'waFix': {
+      const f = w.fix;
+      if (!f) return <WaShell t={t} os={os} title={shop} sub={t('wa_biz')} />;
+      return (
+        <WaShell t={t} os={os} title={shop} sub={t('wa_biz')}>
+          <Chip>{t.date(w.day)}</Chip>
+          <Bubble pop>
+            {f.to > 0 ? t('fix_wa', { shop, from: rupees(f.from), to: rupees(f.to), total: owes }) : t('fix_removed_wa', { shop, from: rupees(f.from), total: owes })}
+            {f.status === 'pending' ? (
+              <div className="wa-btns">
+                <button className="wa-btn solid" onClick={() => d({ type: 'fixReply', ok: true })}>{t('fix_ok')}</button>
+                <button className="wa-btn" onClick={() => d({ type: 'fixReply', ok: false })}>{t('fix_bad')}</button>
+              </div>
+            ) : null}
+          </Bubble>
+          {f.status !== 'pending' && <Bubble out ticks="blue">{f.status === 'ok' ? t('fix_ok') : t('fix_bad')}</Bubble>}
+        </WaShell>
+      );
+    }
     case 'waDist':
       return (
         <WaShell t={t} os={os} title={t('dist')} sub={t('wa_biz')} color="#1F6E5E">
@@ -294,23 +333,26 @@ export function QrArt({ size = 132 }) {
 export function BuyerKeypad({ w, d, t }) {
   const r = w.cust.raju;
   const shop = t('shop');
+  // the newest credit Ramesh recorded for Raju, and its time
+  const lastSms = r.history.find((h) => h.kind === 'sms');
+  const clock12 = (hm) => { if (!hm) return ''; const [h, m] = hm.split(':').map(Number); return ((h % 12) || 12) + ':' + String(m).padStart(2, '0') + (h < 12 ? ' am' : ' pm'); };
   let body; let left = ''; let right = t('sms_back'); let onLeft; let onRight;
   if (w.buyer === 'ussd') {
     body = (
       <>
         <div className="lcd-head"><span>UPI · *99#</span></div>
-        <div className="lcd-text mono">{t('ussd_menu')}{'\n…\n'}{t('ussd_confirm', { amount: rupees(150), shop })}{'\n'}{t('ussd_pin')}</div>
+        <div className="lcd-text mono">{t('ussd_menu')}{'\n…\n'}{t('ussd_confirm', { amount: rupees(r.owes), shop })}{'\n'}{t('ussd_pin')}</div>
       </>
     );
     left = t('ussd_send'); right = t('ussd_cancel');
     onLeft = () => d({ type: 'payRaju' }); onRight = () => d({ type: 'buyer', screen: 'smsEntry' });
   } else if (w.buyer === 'smsPaid' || w.buyer === 'smsCash') {
     // the receipt after a UPI (*99#) or cash settlement
-    const lp = w.lastPaid && w.lastPaid.id === 'raju' ? w.lastPaid : { amount: 150, total: r.owes };
+    const lp = w.lastPaid && w.lastPaid.id === 'raju' ? w.lastPaid : { amount: 450, total: r.owes };
     const cash = w.buyer === 'smsCash';
     body = (
       <>
-        <div className="lcd-head"><span>{t('sms_inbox')} · UDHRPY</span><span>{cash ? '10:20' : '10:12'}</span></div>
+        <div className="lcd-head"><span>{t('sms_inbox')} · UDHRPY</span><span>{t.date(w.day)}</span></div>
         <div className="lcd-text flash" key={w.buyer}>{t(cash ? 'sms_cash' : 'sms_paid', { shop, amount: rupees(lp.amount), total: rupees(lp.total) })}</div>
       </>
     );
@@ -318,8 +360,8 @@ export function BuyerKeypad({ w, d, t }) {
   } else if (r.owes > 0 || w.rajuSaved) {
     body = (
       <>
-        <div className="lcd-head"><span>{t('sms_inbox')} · UDHRPY</span><span>10:05</span></div>
-        <div className="lcd-text flash" key="sms-entry">{t('sms_entry', { shop, amount: rupees(150), date: t.date(r.due), total: rupees(Math.max(r.owes, 150)) })}</div>
+        <div className="lcd-head"><span>{t('sms_inbox')} · UDHRPY</span><span>{lastSms ? t.date(lastSms.date) + ' ' + clock12(lastSms.time) : ''}</span></div>
+        <div className="lcd-text flash" key="sms-entry">{t('sms_entry', { shop, amount: rupees(lastSms ? lastSms.amount : RAJU_ENTRY.amount), date: t.date(r.due), total: rupees(r.owes) })}</div>
       </>
     );
     left = r.owes > 0 ? t('sms_pay') : ''; onLeft = () => r.owes > 0 && d({ type: 'buyer', screen: 'ussd' });

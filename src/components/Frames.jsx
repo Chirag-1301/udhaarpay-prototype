@@ -132,5 +132,7 @@ export function Toast({ toast, t, style }) {
   const vars = { ...(toast.vars || {}) };
   if (vars.name) vars.name = t.who(vars.name);
   if (typeof vars.limit === 'number') vars.limit = '₹' + vars.limit.toLocaleString('en-IN');
+  if (typeof vars.amount === 'number') vars.amount = '₹' + vars.amount.toLocaleString('en-IN');
+  if (vars.date && /^\d{4}-\d{2}-\d{2}$/.test(vars.date)) vars.date = t.date(vars.date);
   return <div className="toast" role="status" key={toast.id} style={style}>{t(toast.key, vars)}</div>;
 }
