@@ -267,6 +267,22 @@ export default function App() {
             <div className="device-wrap">{shopDevice}</div>
           </section>
         </main>
+      ) : gallery ? (
+        // web with All features open: dashboard left, the feature list right, the buyer's phone below
+        <main className="stage web gal">
+          <section className="col webcol" aria-label={ts('shop_label')}>
+            <Browser title={'Razorpay ' + t('host_dash') + ' · UdhaarPay'}>
+              <WebApp w={w} d={d} t={t} setLang={setShopLangFromApp} />
+            </Browser>
+            <Soundbox sb={w.soundbox} t={t} tEn={tEn} sound={sound} floating />
+          </section>
+          <section className="col galside">
+            <div className="col-label">{ts('shop_label')}</div>
+            {shopControls}
+            <div lang={siteLang} className="gal-wrap"><Gallery ts={ts} sel={galSel} onShow={showPart} onBack={() => setGallery(false)} /></div>
+          </section>
+          <div className="buyer-below">{buyerCol}</div>
+        </main>
       ) : (
         <main className="stage web">
           {buyerCol}

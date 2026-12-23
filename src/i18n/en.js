@@ -401,7 +401,7 @@ export default {
   gp_entry: "WhatsApp entry by QR",
   gp_sb: "Soundbox read-out",
   gp_fix: "Wrong amount fix",
-  gp_behalf: "Entry on behalf",
+  gp_behalf: "Buyer with no smartphone",
   gp_edit: "Edit, approve or skip",
   gp_rem: "Reminder rules",
   gp_auto: "Auto-send",
