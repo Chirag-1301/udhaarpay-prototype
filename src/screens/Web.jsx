@@ -4,7 +4,7 @@ import { WebHostItems } from '../components/Host.jsx';
 import usePhases from '../components/usePhases.js';
 import OnboardChat from './OnboardChat.jsx';
 import { rupees, LANGS } from '../i18n/index.js';
-import { totals, weeks, forecast, RAJU_ENTRY } from '../world.js';
+import { totals, weeks, forecast, RAJU_ENTRY, canRemind } from '../world.js';
 import { planItems, statusLine, owingSorted, historyLine, initial, LETTER_COLORS, Checkout, EditLog, reminderLine } from './Shared.jsx';
 
 function nextStep(w, t, c) {
@@ -217,7 +217,9 @@ function CustomerPage({ w, d, t }) {
         <div className="small muted" style={{ marginTop: 10 }}>{t('lg_title')}</div>
         <EditLog t={t} c={c} n={3} />
         {c.owes <= 0 ? <div className="good small" style={{ marginTop: 12 }}>✓ {t('paid_up')}</div> : <div className="btnrow wrap" style={{ marginTop: 12 }}>
-          {!c.stopped && <button className="wbtn" onClick={() => d({ type: 'remind', id: c.id })}>{t('send_reminder')}</button>}
+          {!c.stopped && (() => { const r = canRemind(w, c); return r.ok
+            ? <button className="wbtn" onClick={() => d({ type: 'remind', id: c.id })}>{t('send_reminder')}</button>
+            : <button className="wbtn blocked" disabled>{t(r.key, { name: t.who(c.id), date: r.date ? t.date(r.date) : '' })}</button>; })()}
           <button className="wbtn ghost" onClick={() => d({ type: 'call', id: c.id })}>{t('call')}</button>
           <button className="wbtn ghost" onClick={() => d({ type: 'cash', id: c.id })}>{t('record_cash')}</button>
           {!c.stopped && <button className="wbtn ghost bad" onClick={() => d({ type: 'pause', id: c.id })}>{c.paused ? t('resume_rem') : t('stop_rem')}</button>}

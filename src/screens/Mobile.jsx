@@ -3,7 +3,7 @@ import { Icon, Avatar, Toast } from '../components/Frames.jsx';
 import DatePicker from '../components/DatePicker.jsx';
 import usePhases from '../components/usePhases.js';
 import { rupees, LANGS, bcpOf } from '../i18n/index.js';
-import { totals, forecast, RAJU_ENTRY } from '../world.js';
+import { totals, forecast, RAJU_ENTRY, canRemind } from '../world.js';
 import { planItems, statusLine, owingSorted, historyLine, initial, LETTER_COLORS, Checkout, EditLog, reminderLine } from './Shared.jsx';
 import OnboardChat from './OnboardChat.jsx';
 import { HostTop, SubTabs, HostNav } from '../components/Host.jsx';
@@ -31,9 +31,16 @@ function Top({ p, title, sub, back, onBack, action }) {
   );
 }
 
-const Btn = ({ p, kind = 'primary', onClick, children, style, tour }) => (
-  <button className={(p === 'ios' ? 'i-btn ' : 'a-btn ') + kind} onClick={onClick} style={style} data-tour={tour}>{children}</button>
+const Btn = ({ p, kind = 'primary', onClick, children, style, tour, disabled }) => (
+  <button className={(p === 'ios' ? 'i-btn ' : 'a-btn ') + kind} onClick={onClick} style={style} data-tour={tour} disabled={disabled}>{children}</button>
 );
+
+// Send reminder: when a rule stops it (weekly cap, reminders off), the button says why instead of failing quietly
+function RemindBtn({ p, w, d, t, c }) {
+  const r = canRemind(w, c);
+  if (r.ok) return <Btn p={p} onClick={() => d({ type: 'remind', id: c.id })}>{t('send_reminder')}</Btn>;
+  return <Btn p={p} kind="primary blocked" disabled>{t(r.key, { name: t.who(c.id), date: r.date ? t.date(r.date) : '' })}</Btn>;
+}
 
 function Switch({ p, on, onClick, label }) {
   return (
@@ -195,7 +202,7 @@ function Customer({ p, w, d, t }) {
       </div>
       {c.owes > 0 ? (
         <div className="foot">
-          {!c.stopped && <Btn p={p} onClick={() => d({ type: 'remind', id: c.id })}>{t('send_reminder')}</Btn>}
+          {!c.stopped && <RemindBtn p={p} w={w} d={d} t={t} c={c} />}
           <div className="btnrow">
             <Btn p={p} kind="tonal" onClick={() => d({ type: 'call', id: c.id })}>{t('call')}</Btn>
             <Btn p={p} kind="outline" onClick={() => d({ type: 'cash', id: c.id })}>{t('record_cash')}</Btn>

@@ -127,7 +127,7 @@ export default function App() {
             const v = e.target.value;
             if (v === 'keypad') { d({ type: 'buyer', device: 'keypad' }); return; }
             setBuyerOs(v);
-            if (!smart) d({ type: 'buyer', device: 'smart', screen: 'home' });
+            if (!smart) d({ type: 'buyer', device: 'smart' });
           }}>
             <optgroup label={ts('dev_smart') + ' · WhatsApp'}>
               <option value="ios">{ts('dev_ios')} · WhatsApp</option>

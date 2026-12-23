@@ -797,3 +797,7 @@ button.obc-field { text-align: left; font: inherit; color: inherit; background: 
 .stage.web.gal .galside .controls { flex-direction: column; }
 .stage.web.gal .buyer-below { grid-column: 1 / -1; display: flex; justify-content: flex-start; padding-top: 6px; }
 @media (max-width: 1100px) { .stage.web.gal { grid-template-columns: minmax(0, 1fr); } .stage.web.gal .galside { position: static; } }
+
+/* a Send reminder that a rule stops: says why, can't be tapped */
+.i-btn.blocked, .a-btn.blocked, .wbtn.blocked { background: #EEF1F6; color: #4A5468; font-weight: 600; font-size: 13.5px; cursor: default; }
+.l-blocked { border-radius: 18px; background: #F3EEE8; color: #4A3B2F; font-size: 19px; font-weight: 600; padding: 16px 18px; text-align: center; line-height: 1.35; }

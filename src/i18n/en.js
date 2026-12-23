@@ -340,6 +340,7 @@ export default {
   sb_test: "UdhaarPay is set up on this soundbox. Each credit entry will be read out here.",
   rem_line: "Reminders on {channel} in {lang} · 9 am–7 pm · {n} of {cap} this week",
   rem_cap: "{name} has had 2 reminders this week. The next can go on {date}.",
+  rem_cap_btn: "2 reminders went this week · next on {date}",
   rem_off: "Reminders are off for {name}.",
   rem_stopped: "{name} replied STOP. No reminders go out.",
   fc_title: "Money likely to come in, next 7 days",

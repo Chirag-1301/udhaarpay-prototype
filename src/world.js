@@ -162,6 +162,13 @@ const weekStart = (iso) => addDays(iso, -new Date(iso + 'T12:00:00').getDay());
 export const sentThisWeek = (c, day) => (c.sent || []).filter((d) => d >= weekStart(day) && d <= day).length;
 export const nextWeek = (day) => addDays(weekStart(day), 7);
 export const REMINDER_CAP = 2;
+// can Ramesh send this customer a reminder right now? (the same checks as the 'remind' action)
+export function canRemind(w, c) {
+  if (c.stopped) return { ok: false, key: 'rem_stopped' };
+  if (c.paused) return { ok: false, key: 'rem_off' };
+  if (sentThisWeek(c, w.day) >= REMINDER_CAP) return { ok: false, key: 'rem_cap_btn', date: nextWeek(w.day) };
+  return { ok: true };
+}
 function markPlanSent(w) {
   for (const c of Object.values(w.cust)) if (c.owes > 0 && !c.paused && planAct(w, c).act === 'remind') c.sent = [...(c.sent || []), w.day];
 }
@@ -271,13 +278,14 @@ export function reducer(state, a) {
     case 'buyer':
       if (a.device === 'keypad' && w.buyerDevice !== 'keypad') {
         // a keypad phone can't scan the QR or use WhatsApp: Ramesh records it for the customer
+        w.lastSmart = w.buyer; // so switching back shows the same WhatsApp screen
         w.buyerDevice = 'keypad';
         if (w.rajuSaved) w.buyer = 'smsEntry';
         else { w.buyer = 'inbox'; w.shop = 'addCredit'; w.auto = 'onBehalf'; w.stamp = (w.stamp || 0) + 1; }
         break;
       }
       if (a.device === 'smart' && w.buyerDevice !== 'smart') {
-        w.buyerDevice = 'smart'; w.buyer = a.screen || 'home'; w.flashback = null;
+        w.buyerDevice = 'smart'; w.buyer = a.screen || w.lastSmart || (w.buyerDate ? 'waRecorded' : 'home'); w.flashback = null; w.lastSmart = null;
         if (w.shop === 'addCredit' && !w.rajuSaved) w.shop = 'today';
         w.auto = null;
         break;
@@ -318,7 +326,10 @@ export function reducer(state, a) {
       if (c.paused) { toast(w, 'rem_off', { name: a.id }); break; }
       if (sentThisWeek(c, w.day) >= REMINDER_CAP) { toast(w, 'rem_cap', { name: a.id, date: nextWeek(w.day) }); break; }
       c.sent = [...(c.sent || []), w.day];
-      toast(w, 'reminder_sent', { name: a.id }); w.reminders += a.id === 'sunita' ? 1 : 0; break;
+      toast(w, 'reminder_sent', { name: a.id }); w.reminders += a.id === 'sunita' ? 1 : 0;
+      // Sunita's phone is on screen: her WhatsApp shows the reminder arrive
+      if (a.id === 'sunita' && w.buyerDevice === 'smart') w.buyer = 'waReminder';
+      break;
     }
     case 'pause': {
       w.alertActed = true; const c = w.cust[a.id];

@@ -4,7 +4,7 @@ import { HostTop } from '../components/Host.jsx';
 import usePhases from '../components/usePhases.js';
 import OnboardChat from './OnboardChat.jsx';
 import { rupees, LANGS, bcpOf } from '../i18n/index.js';
-import { totals, RAJU_ENTRY } from '../world.js';
+import { totals, RAJU_ENTRY, canRemind } from '../world.js';
 import { planItems, owingSorted, initial, LETTER_COLORS, Checkout } from './Shared.jsx';
 import { speak } from '../components/Soundbox.jsx';
 
@@ -75,7 +75,9 @@ export default function LiteApp({ w, d, t, setLang }) {
           <div className="l-q">{t('lite_confirm', { name: t.who(c.id), amount: rupees(c.owes) })}</div>
           <div className="l-sub">{t('lite_via')}</div>
         </div>
-        <button className="l-yes" onClick={() => { d({ type: 'remind', id: c.id }); setSent({ ...sent, [c.id]: true }); setConfirm(null); }}><Icon name="check" size={32} color="#fff" width={3} />{t('lite_yes')}</button>
+        {canRemind(w, c).ok
+          ? <button className="l-yes" onClick={() => { d({ type: 'remind', id: c.id }); setSent({ ...sent, [c.id]: true }); setConfirm(null); }}><Icon name="check" size={32} color="#fff" width={3} />{t('lite_yes')}</button>
+          : <div className="l-blocked">{(() => { const r = canRemind(w, c); return t(r.key, { name: t.who(c.id), date: r.date ? t.date(r.date) : '' }); })()}</div>}
         <button className="l-no" onClick={() => setConfirm(null)}>{t('lite_no')}</button>
       </>
     );
