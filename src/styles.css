@@ -748,19 +748,16 @@ button.obc-field { text-align: left; font: inherit; color: inherit; background: 
 .gal-btn { display: inline-flex; align-items: center; gap: 6px; border: 0; background: transparent; border-radius: 10px; padding: 7px 4px 7px 11px; font-size: 13.5px; font-weight: 600; color: var(--navy); text-align: left; }
 .gal-btn svg { color: var(--blue); flex: none; }
 .gal-item.on { background: #1A6FD6; border-color: #1A6FD6; } .gal-item.on .gal-btn, .gal-item.on .gal-btn svg { color: #fff; }
-/* ⓘ: a 20px circle; the 30px box around it is the tap target */
-.gal-i { flex: none; display: inline-grid; place-items: center; width: 30px; height: 30px; margin: -4px 0; padding: 0; border: 0; background: transparent; cursor: pointer; font: italic 700 12px/1 Georgia, 'Times New Roman', serif; color: #4A6FA5; position: relative; isolation: isolate; }
+/* ⓘ: hover (or keyboard focus) shows a one-line tooltip; the 30px box around the 18px circle is the hover target */
+.gal-i { flex: none; display: inline-grid; place-items: center; width: 30px; height: 30px; margin: -4px 0; cursor: help; font: italic 700 12px/1 Georgia, 'Times New Roman', serif; color: #4A6FA5; position: relative; isolation: isolate; user-select: none; }
 .gal-i::before { content: ''; position: absolute; width: 18px; height: 18px; border-radius: 50%; border: 1.5px solid currentColor; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: -1; }
-.gal-i:hover, .gal-i.on { color: var(--blue); }
-.gal-i.on::before { background: var(--blue); border-color: var(--blue); }
-.gal-i.on { color: #fff; }
-.gal-i:focus-visible { outline: 2px solid var(--blue); outline-offset: -2px; border-radius: 8px; }
+.gal-i:hover, .gal-i:focus-visible { color: #fff; outline: none; }
+.gal-i:hover::before, .gal-i:focus-visible::before { background: var(--blue); border-color: var(--blue); }
 .gal-item .gal-i { margin-right: 2px; }
-.gal-item.on .gal-i { color: #fff; } .gal-item.on .gal-i.on::before { background: #fff; border-color: #fff; } .gal-item.on .gal-i.on { color: #1A6FD6; }
+.gal-item.on .gal-i { color: #fff; } .gal-item.on .gal-i:hover { color: #1A6FD6; } .gal-item.on .gal-i:hover::before { background: #fff; border-color: #fff; }
 .gal-later .gal-i { width: 24px; height: 24px; margin: -4px -4px -4px -2px; }
 .ex-title .gal-i { width: 26px; height: 22px; margin: -4px 0 -4px 2px; vertical-align: middle; text-transform: none; letter-spacing: 0; }
-.gallery .gal-desc { margin: 8px 0 0; padding: 8px 11px; border-radius: 10px; background: #F3F6FB; border: 1px solid #DDE5F1; font-size: 13.5px; line-height: 1.45; color: #2B3445; }
-.gallery .gal-desc b { color: var(--navy); margin-right: 4px; }
+.gal-tip { position: fixed; z-index: 1000; transform: translateX(-50%); max-width: 280px; width: max-content; padding: 8px 11px; border-radius: 9px; background: var(--navy); color: #fff; font-size: 13px; line-height: 1.45; box-shadow: 0 6px 20px rgba(7, 38, 84, .25); pointer-events: none; }
 .gal-later { display: inline-flex; align-items: center; gap: 6px; border: 1px dashed #B9C1CE; border-radius: 10px; padding: 6px 10px; font-size: 13px; color: #5B6475; background: #fff; }
 .gal-later i { font-style: normal; font-size: 11px; font-weight: 700; border-radius: 6px; padding: 1px 6px; background: #EEF1F6; color: #4A5468; }
 .gal-later.should i { background: #E3ECFB; color: #072654; }

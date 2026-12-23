@@ -455,7 +455,7 @@ export default {
   gp_plan: "AI plan",
   gp_hist: "Edit history",
   // ⓘ one-liners on the All features page
-  gal_tip: "Tap ⓘ for a one-line description.",
+  gal_tip: "Hover over ⓘ for a one-line description.",
   gal_about: "About {x}",
   gi_g_book: "Every tab, payment and edit in one book, in Ramesh's Razorpay app and Dashboard.",
   gi_g_autocollect: "Money comes back without chasing: UPI payments and pay links clear tabs, and cash takes one tap.",

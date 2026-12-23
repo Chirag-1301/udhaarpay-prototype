@@ -1,4 +1,5 @@
 import React from 'react';
+import { createPortal } from 'react-dom';
 import { Icon } from './Frames.jsx';
 
 // "All features": the deck's ten features in slide 6's ranked order (RICE, then MoSCoW).
@@ -55,30 +56,34 @@ export const RANKED = [
 // hints quote the app's own button names, so they match in every language
 const hintVars = (ts, h) => ({ n: ts.who('sunita'), ...Object.fromEntries(Object.entries(h).map(([k, v]) => [k, ts(v)])) });
 
-// ⓘ: a small button beside each feature and part. It opens a one-line description (gi_<key>)
-// under that group; the same line is the button's tooltip.
-function Info({ k, label, ts, info, onInfo }) {
-  const open = info === k;
+// ⓘ: hover over it (or focus it with the keyboard) to see a one-line description (gi_<key>).
+// The tooltip is drawn in a portal with fixed position, so the scrolling feature list can't clip it.
+function Info({ k, label, ts, onTip }) {
+  const show = (e) => onTip({ k, el: e.currentTarget, r: e.currentTarget.getBoundingClientRect() });
+  const hide = () => onTip(null);
   return (
-    <button type="button" className={'gal-i' + (open ? ' on' : '')} aria-label={ts('gal_about', { x: label })}
-      aria-expanded={open} title={ts('gi_' + k)} onClick={(e) => { e.stopPropagation(); onInfo(open ? null : k); }}>i</button>
+    <span className="gal-i" tabIndex={0} role="img" aria-label={ts('gal_about', { x: label }) + ': ' + ts('gi_' + k)}
+      onMouseEnter={show} onMouseLeave={hide} onFocus={show} onBlur={hide}>i</span>
   );
 }
 
-// the description line for whichever ⓘ in this group is open
-function Desc({ keys, ts, info, name }) {
-  if (!info || !keys.includes(info)) return null;
-  return <p className="gal-desc" role="note"><b>{name(info)}</b> {ts('gi_' + info)}</p>;
+const TIP_W = 280;
+function Tip({ tip, ts }) {
+  if (!tip) return null;
+  const { k, r } = tip;
+  const vw = window.innerWidth; const vh = window.innerHeight;
+  const centre = Math.max(TIP_W / 2 + 8, Math.min(vw - TIP_W / 2 - 8, r.left + r.width / 2));
+  const below = r.bottom + 90 < vh;
+  const style = below ? { left: centre, top: r.bottom + 6 } : { left: centre, bottom: vh - r.top + 6 };
+  return createPortal(<div className="gal-tip" role="tooltip" style={style}>{ts('gi_' + k)}</div>, document.body);
 }
 
-function Group({ g, ts, sel, onShow, info, onInfo }) {
-  const keys = [g.key, ...g.parts.map((p) => p.id)];
-  const name = (k) => ts(k === g.key ? k : 'gp_' + k);
+function Group({ g, ts, sel, onShow, onTip }) {
   return (
     <div className="gal-group">
       <div className="ex-title">
         {ts(g.key)}{g.tag && <i className="gal-tag">{ts('gt_' + g.tag)}</i>}
-        {g.tag && <Info k={g.key} label={ts(g.key)} ts={ts} info={info} onInfo={onInfo} />}
+        {g.tag && <Info k={g.key} label={ts(g.key)} ts={ts} onTip={onTip} />}
       </div>
       <div className="gal-grid">
         {g.parts.map((p) => (
@@ -86,19 +91,25 @@ function Group({ g, ts, sel, onShow, info, onInfo }) {
             <button className={'gal-btn' + (sel === p.id ? ' on' : '')} onClick={() => onShow(p)}>
               <Icon name="play" size={12} />{ts('gp_' + p.id)}
             </button>
-            <Info k={p.id} label={ts('gp_' + p.id)} ts={ts} info={info} onInfo={onInfo} />
+            <Info k={p.id} label={ts('gp_' + p.id)} ts={ts} onTip={onTip} />
           </span>
         ))}
       </div>
-      <Desc keys={keys} ts={ts} info={info} name={name} />
     </div>
   );
 }
 
 export default function Gallery({ ts, sel, onShow, onBack, compact }) {
   const cur = GROUPS.flatMap((g) => g.parts).find((p) => p.id === sel);
-  const [info, setInfo] = React.useState(null);
-  const rankedKeys = RANKED.map(([key]) => key);
+  const [tip, setTip] = React.useState(null);
+  // the tooltip has a fixed position, so it follows its icon when the list or page scrolls
+  const tipEl = tip && tip.el;
+  React.useEffect(() => {
+    if (!tipEl) return undefined;
+    const follow = () => setTip((t) => (t && t.el === tipEl ? { ...t, r: tipEl.getBoundingClientRect() } : t));
+    window.addEventListener('scroll', follow, true);
+    return () => window.removeEventListener('scroll', follow, true);
+  }, [tipEl]);
   return (
     <div className={'story gallery' + (compact ? ' compact' : '')}>
       <h1>{ts('gal_title')}</h1>
@@ -110,22 +121,22 @@ export default function Gallery({ ts, sel, onShow, onBack, compact }) {
         </div>
       )}
       <div className="gal-groups">
-        {GROUPS.filter((g) => g.tag).map((g) => <Group key={g.key} g={g} ts={ts} sel={sel} onShow={onShow} info={info} onInfo={setInfo} />)}
+        {GROUPS.filter((g) => g.tag).map((g) => <Group key={g.key} g={g} ts={ts} sel={sel} onShow={onShow} onTip={setTip} />)}
         <div className="gal-group">
           <div className="ex-title">{ts('g_ranked')}</div>
           <div className="gal-grid">
             {RANKED.map(([key, tag]) => (
               <span key={key} className={'gal-later ' + tag}>{ts(key)}<i>{ts('gt_' + tag)}</i>
-                <Info k={key} label={ts(key)} ts={ts} info={info} onInfo={setInfo} /></span>
+                <Info k={key} label={ts(key)} ts={ts} onTip={setTip} /></span>
             ))}
           </div>
-          <Desc keys={rankedKeys} ts={ts} info={info} name={(k) => ts(k)} />
         </div>
-        {GROUPS.filter((g) => !g.tag).map((g) => <Group key={g.key} g={g} ts={ts} sel={sel} onShow={onShow} info={info} onInfo={setInfo} />)}
+        {GROUPS.filter((g) => !g.tag).map((g) => <Group key={g.key} g={g} ts={ts} sel={sel} onShow={onShow} onTip={setTip} />)}
       </div>
       <div className="story-btns">
         <button className="btn-navy" onClick={onBack}>{ts('back_story')}</button>
       </div>
+      <Tip tip={tip} ts={ts} />
     </div>
   );
 }
