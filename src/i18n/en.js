@@ -323,7 +323,7 @@ export default {
   // handoff scene and choice tips
   ho_cap1w: 'Ramesh uses the web dashboard, but his phone and soundbox sit on the counter of his kirana.',
   ho_cap1: 'This is Ramesh\'s phone. He runs the counter at his kirana.',
-  ho_cap2: 'Three days later, Sunita buys groceries worth ₹280 and wants to pay at month-end.',
+  ho_cap2: 'Six months later, Sunita buys groceries worth ₹280 and wants to pay at month-end.',
   ho_cap3: 'So she takes out her own phone and scans the brown UdhaarPay QR on the counter.',
   ho_ramesh: 'Ramesh · shopkeeper',
   ho_sunita: 'Sunita · customer',

@@ -104,7 +104,7 @@ function QrAndSoundbox() {
       <rect x="944" y="438" width="72" height="72" rx="4" fill="#fff" />
       {[[948, 442], [994, 442], [948, 488]].map(([x, y]) => <g key={x + '-' + y}><rect x={x} y={y} width="18" height="18" fill="#1B1F27" /><rect x={x + 4} y={y + 4} width="10" height="10" fill="#fff" /><rect x={x + 7} y={y + 7} width="4" height="4" fill="#1B1F27" /></g>)}
       {mods.map(([c, r]) => <rect key={c + '-' + r} x={970 + c * 8} y={466 + r * 8} width="6" height="6" fill="#1B1F27" />)}
-      <text x="980" y="536" textAnchor="middle" fontSize="13" fill="#F6E7D6" fontFamily="Inter, sans-serif">pay later</text>
+      <text x="980" y="536" textAnchor="middle" fontSize="13" fill="#F6E7D6" fontFamily="Inter, sans-serif">add to tab</text>
       <rect x="1050" y="490" width="90" height="60" rx="14" fill="#1B1F27" />
       {Array.from({ length: 12 }).map((_, i) => <circle key={i} cx={1068 + (i % 6) * 11} cy={520 + Math.floor(i / 6) * 11} r="2.6" fill="#4A505C" />)}
       <rect x="1062" y="500" width="26" height="6" rx="3" fill="#3395FF" />

@@ -3,7 +3,7 @@
 // state step by step, and every tap in the phones changes it through the reducer below.
 //
 // Timeline
-//   15 Jan          Ramesh sets up UdhaarPay (setup chat)
+//   15 Jul          Ramesh sets up UdhaarPay (setup chat)
 //   18 Jan 7:30 pm  Sunita buys ₹280 on credit, promises 31 Jan (tab ₹1,840).
 //                   Earlier that evening (6:30 pm) Ramesh recorded ₹60 for Raju, who has a keypad phone.
 //   30 Jan          Geeta pays the ₹210 she promised for 31 Jan
@@ -13,7 +13,7 @@
 //    9 Feb 6:45 pm  Sunita asks for ₹250 more; over Ramesh's ₹1,000 rule, so it needs his approval.
 //                   He approves after a ₹900 part payment, then lowers his limit to ₹500.
 
-export const SETUP_DAY = '2027-01-15';
+export const SETUP_DAY = '2026-07-15';
 export const DAY1 = '2027-01-18';
 export const MONTH_END = '2027-02-01';
 export const DAY_ALERT = '2027-02-07';
@@ -33,7 +33,7 @@ export const CUSTOMERS = [
     history: [H('2027-01-18', 140, 'credit', '19:12'), H('2027-01-18', 120, 'credit', '14:10'), H('2027-01-10', 360, 'credit'), H('2026-12-30', -700, 'paid')] },
   { id: 'raju', lang: 'kn', tag: 'SMS', owes: 450, due: '2027-01-31', channel: 'sms', record: 'rec_sms',
     history: [H('2027-01-18', 60, 'sms', '18:30'), H('2027-01-08', 390, 'sms'), H('2026-12-31', -380, 'paid')] },
-  { id: 'suresh', lang: 'en', tag: 'A-14', owes: 3240, due: '2027-02-10', channel: 'wa', record: 'rec_new',
+  { id: 'suresh', lang: 'en', tag: 'A-14', owes: 3240, due: '2027-02-10', channel: 'wa', record: 'rec_late2',
     history: [H('2027-01-18', 540, 'credit', '16:40'), H('2027-01-18', 90, 'credit', '10:15'), H('2027-01-16', 610, 'credit'), H('2027-01-06', 2000, 'credit')] },
   { id: 'imran', lang: 'hi', tag: 'D-3', owes: 2170, due: '2027-02-15', channel: 'wa', record: 'rec_ontime',
     history: [H('2027-01-18', 370, 'credit', '15:50'), H('2027-01-17', 600, 'credit'), H('2027-01-12', 1200, 'credit'), H('2027-01-10', -1100, 'paid'), H('2027-01-03', 1100, 'credit')] },
@@ -67,7 +67,7 @@ export function baseWorld() {
   for (const c of CUSTOMERS) {
     // consent: the buyer's first WhatsApp message opts them in; keypad buyers are recorded by Ramesh
     const credits = c.history.filter((h) => h.amount > 0);
-    const first = (credits[credits.length - 1] || c.history[c.history.length - 1]).date;
+    const first = '2026-07-18';
     const log = [{ date: first, k: c.channel === 'sms' ? 'lg_optin_sms' : 'lg_optin' }];
     cust[c.id] = { ...c, history: c.history.map((h) => ({ ...h })), paused: false, stopped: false, late: 0, sent: [], log };
   }
@@ -422,6 +422,7 @@ export function planAct(w, c) {
   if (c.owes <= 0) return { act: 'none' };
   const edit = (w.planEdits || {})[c.id];
   if (c.due > w.day) return { act: 'wait', notDue: true, ...(edit || {}) };
+  if (w.day >= DAY_ALERT && c.id === 'sunita') return { act: 'remind', time: 'tm_10am', ask: 900, why: 'pl_default_r', ...(edit || {}), edited: !!edit };
   const base = PROFILE[c.id] || { act: 'remind', time: 'tm_10am', why: 'pl_default_r' };
   return { ...base, ...(edit || {}), edited: !!edit };
 }

@@ -6,7 +6,7 @@ Deliverables: one-page product note, 90-second video, [prototype](https://udhaar
 
 ## 1. AI tools and models used
 
-I used one AI tool, **Claude (model: Claude Opus 5.5, by Anthropic)**, in the Claude app for every deliverable. Claude ran its own sub-agents for research and review, and these ran on Claude too.
+I used one AI assistant, **Claude (model: Claude Opus 5.5, by Anthropic)**, in the Claude app for every deliverable. Claude ran its own sub-agents for research and review, and these ran on Claude too.
 
 | Model | Used for |
 | --- | --- |
@@ -52,7 +52,6 @@ Other corrections:
 
 | What went wrong | Caught by | Fix |
 | --- | --- | --- |
-| "Kirana UPI earns no fee" was jargon | Me | Rewritten in plain words, with the ₹2,000 and ₹1 lakh zero-fee limits |
 | The deck listed features the prototype showed only inside the guided story | Me | Finished the partly built Musts and added an All features page with a *Show me* button for each part |
 | The video and the prototype used different customers, dates and AI plans under the same names | Me | Moved the prototype onto the video's data and timeline |
 | The first drafts had no business case, no success metrics and no reason AI beats a fixed rule | Review agent | Added the ₹11 cost, what Razorpay gets back, the pilot metrics and the Mohan and Sunita example |
@@ -61,6 +60,8 @@ Other corrections:
 ## 4. What AI did versus what I decided
 
 **Claude did:** the research and evidence file, the opposing-agent analysis, all code (about 4,100 lines across 24 commits), the translations into six Indian languages, building and encoding the video scenes to my direction, the music and soundbox voice, the one-pager layout, the first drafts of the deck, and the test scripts and visual checks.
+
+**What it sped up:** I estimate this would have taken me about 200 hours without AI, or roughly two months at four hours a day. With Claude it took three days, 22 to 24 December. The biggest savings were in writing the code, translating the app into six languages, and testing every screen after each change.
 
 **I decided:**
 
@@ -83,7 +84,7 @@ Other corrections:
 
 **Limitations**
 
-- Nothing is live. No Razorpay, WhatsApp, Meta or NPCI system is called. The WhatsApp chats, soundbox, SMS, payments and webhooks are simulated, and every customer, shop and amount is synthetic.
+- Nothing is live. No Razorpay, WhatsApp, Meta or NPCI system is called. The WhatsApp chats, soundbox, SMS, payments, webhooks and the AI plan (scripted, no live model) are simulated, and every customer, shop and amount is synthetic.
 - The market case rests mainly on one LBS study of 26 Mumbai grocery shops. A pilot would need to confirm it in other cities.
 - The ₹11 a shop a month cost assumes about 80 reminders at Meta's current India price of ₹0.115 per utility message plus GST. Meta can change that price.
 

@@ -233,7 +233,7 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline: 3px s
 .i-round { width: 36px; height: 36px; border: 0; border-radius: 18px; background: #E4E9FB; color: var(--ios); display: flex; align-items: center; justify-content: center; margin-bottom: 4px; }
 .i-card { background: #fff; border-radius: 14px; padding: 12px 14px; border: 0; text-align: left; width: 100%; }
 .i-card.plan { display: block; }
-.i-group { background: #fff; border-radius: 14px; overflow: hidden; }
+.i-group { background: #fff; border-radius: 14px; overflow: hidden; flex-shrink: 0; }
 .i-section { font-size: 12px; color: #636369; letter-spacing: .04em; text-transform: uppercase; margin: 8px 16px -4px; }
 .i-row, .a-row { display: flex; gap: 12px; align-items: center; padding: 10px 14px; border: 0; background: transparent; width: 100%; text-align: left; }
 .i-row + .i-row, div + div > .i-row { border-top: 1px solid #ECECF1; }

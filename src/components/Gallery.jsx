@@ -29,8 +29,8 @@ export const GROUPS = [
     { id: 'fc', step: 7, dev: 'web', prep: (w) => { w.shop = 'today'; }, hint: { b: 'fc_title' } },
   ] },
   { key: 'g_selfentry', tag: 'must', parts: [
-    { id: 'qr', step: 2, prep: (w) => { w.day = '2027-01-15'; w.clock = '10:32'; w.shop = 'onboard'; w.onboarded = false; w.obTurn = 7; w.obTarget = 0; w.auto = null; w.buyer = 'camera'; } },
-    { id: 'wab', step: 2, prep: (w) => { w.day = '2027-01-15'; w.clock = '10:30'; w.shop = 'onboard'; w.onboarded = false; w.obTurn = 5; w.obTarget = 0; w.auto = null; }, hint: { b: 'ob_conn_btn' } },
+    { id: 'qr', step: 2, prep: (w) => { w.day = '2026-07-15'; w.clock = '10:32'; w.shop = 'onboard'; w.onboarded = false; w.obTurn = 7; w.obTarget = 0; w.auto = null; w.buyer = 'camera'; } },
+    { id: 'wab', step: 2, prep: (w) => { w.day = '2026-07-15'; w.clock = '10:30'; w.shop = 'onboard'; w.onboarded = false; w.obTurn = 5; w.obTarget = 0; w.auto = null; }, hint: { b: 'ob_conn_btn' } },
     { id: 'entry', step: 4 },
     { id: 'sb', step: 5, hint: { s: 'settings', b: 'sb_test_btn' } },
     { id: 'fix', step: 5, hint: { b: 'wrong_amount' } },

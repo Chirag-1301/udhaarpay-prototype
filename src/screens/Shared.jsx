@@ -51,8 +51,8 @@ export function owingSorted(w) {
   return totals(w).owing.slice().sort((a, b) => (b.late - a.late) || ((b.pastDue > 0) - (a.pastDue > 0)) || (b.owes - a.owes));
 }
 
-export function historyLine(t, h) {
-  const what = h.kind === 'paid' ? t('h_paid') : h.kind === 'cash' ? t('h_cash') : h.kind === 'sms' ? t('h_credit_sms') : t('h_credit');
+export function historyLine(t, h, id) {
+  const what = h.kind === 'paid' ? t(id === 'sunita' ? 'h_paid' : 'upi_title') : h.kind === 'cash' ? t('h_cash') : h.kind === 'sms' ? t('h_credit_sms') : t('h_credit');
   return t.date(h.date) + ' · ' + what;
 }
 

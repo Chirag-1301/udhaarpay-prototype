@@ -191,7 +191,7 @@ function Customer({ p, w, d, t }) {
           {c.history.slice(0, 5).map((h, i) => (
             <div key={i} className="hist">
               <span className={'dot ' + (h.amount < 0 ? 'g' : '')} />
-              <span className="grow">{historyLine(t, h)}</span>
+              <span className="grow">{historyLine(t, h, c.id)}</span>
               <span className={h.amount < 0 ? 'good' : ''}>{h.amount > 0 ? '+' : '−'}{rupees(Math.abs(h.amount))}</span>
             </div>
           ))}

@@ -213,7 +213,7 @@ function CustomerPage({ w, d, t }) {
         <div className="small rem-line">{reminderLine(t, w, c)}</div>
         {w.learned && c.id === 'sunita' && <div className="learned"><Icon name="spark" size={16} color="#0F7A45" />{t('learned')}</div>}
         <div className="small muted" style={{ marginTop: 10 }}>{t('history')}</div>
-        {c.history.slice(0, 4).map((h, i) => <div key={i} className="hist"><span className={'dot ' + (h.amount < 0 ? 'g' : '')} /><span className="grow">{historyLine(t, h)}</span><span>{h.amount > 0 ? '+' : '−'}{rupees(Math.abs(h.amount))}</span></div>)}
+        {c.history.slice(0, 4).map((h, i) => <div key={i} className="hist"><span className={'dot ' + (h.amount < 0 ? 'g' : '')} /><span className="grow">{historyLine(t, h, c.id)}</span><span>{h.amount > 0 ? '+' : '−'}{rupees(Math.abs(h.amount))}</span></div>)}
         <div className="small muted" style={{ marginTop: 10 }}>{t('lg_title')}</div>
         <EditLog t={t} c={c} n={3} />
         {c.owes <= 0 ? <div className="good small" style={{ marginTop: 12 }}>✓ {t('paid_up')}</div> : <div className="btnrow wrap" style={{ marginTop: 12 }}>
