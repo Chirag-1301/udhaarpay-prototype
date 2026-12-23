@@ -759,3 +759,34 @@ button.obc-field { text-align: left; font: inherit; color: inherit; background: 
 .gallery .ex-title { font-size: 12.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; color: #4A5468; margin: 16px 0 8px; }
 .gallery .gal-group:first-child .ex-title { margin-top: 12px; }
 .gallery .ex-title .gal-tag { margin-left: 8px; font-style: normal; text-transform: none; letter-spacing: 0; font-size: 11px; border-radius: 6px; padding: 1px 6px; background: #DCEBFF; color: #072654; }
+
+/* ---------- the Razorpay app around UdhaarPay ---------- */
+.host-top { display: flex; align-items: center; gap: 7px; padding: 48px 16px 2px; background: #fff; flex: none; }
+.host-top.android { padding-top: 36px; }
+.host-top.lite { padding: 0 2px 2px; background: none; }
+.host-brand { font-weight: 800; font-size: 17px; color: #072654; letter-spacing: -.01em; }
+.host-sep { color: #9AA3B2; font-weight: 600; }
+.host-mini { font-size: 12.5px; font-weight: 700; color: #1A47C8; background: #E6EDFF; padding: 3px 9px; border-radius: 999px; }
+.host-top.android .host-mini, .host-top.lite .host-mini { color: #6B4426; background: #F6E6DA; }
+.hosted .i-top { padding-top: 6px; }
+.hosted .a-top { padding-top: 4px; min-height: 52px; }
+.hosted .obc-head { padding-top: 8px; }
+.sub-tabs { display: flex; gap: 6px; padding: 8px 14px 6px; background: #fff; border-bottom: 1px solid #E8EBF1; overflow-x: auto; flex: none; scrollbar-width: none; }
+.sub-tabs button { border: 0; border-radius: 999px; padding: 6px 12px; background: #EEF1F6; color: #3A3F4A; font-size: 13px; font-weight: 600; white-space: nowrap; }
+.sub-tabs button.on { background: var(--ios); color: #fff; }
+.sub-tabs.android { background: #FFF8F4; border-bottom-color: #EADFD8; }
+.sub-tabs.android button { background: #F3E5DB; color: #52443C; }
+.sub-tabs.android button.on { background: var(--brown); color: #fff; }
+.host-nav { background: #fff; border-top: 1px solid #E2E5EC; }
+.host-nav button { min-width: 0; flex: 1 1 0; font-size: 10.5px; color: #6B7280; overflow: hidden; }
+.host-nav .lbl { display: block; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding: 0 2px; }
+.i-tabs.host-nav button.on { color: #1A47C8; font-weight: 600; }
+.a-nav.host-nav { background: #fff; }
+.a-nav.host-nav .ic { padding: 4px 14px; } .a-nav.host-nav button.on .ic { background: #DCE6FF; color: #0B2A6F; } .a-nav.host-nav button.on { color: #0B2A6F; font-weight: 600; }
+.wbrand { color: #fff; font-weight: 800; font-size: 17px; padding: 2px 10px 2px; letter-spacing: -.01em; }
+.wbrand span { display: block; font-weight: 500; font-size: 12.5px; color: #9FB3D9; margin-top: 1px; }
+.wside .wshop { font-weight: 600; font-size: 12.5px; color: #C9D2E4; padding: 0 10px 10px; }
+.wside button.whost { color: #8E9CB8; font-weight: 500; }
+.wgroup { display: flex; gap: 10px; align-items: center; color: #fff; font-weight: 700; padding: 12px 10px 4px; margin-top: 6px; border-top: 1px solid rgba(255,255,255,.12); }
+.wside button.wsub { padding: 7px 10px 7px 24px; font-size: 13.5px; }
+.host-nav button.on { flex-grow: 1.4; }

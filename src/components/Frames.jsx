@@ -29,6 +29,10 @@ const P = {
   play: 'M8 5l11 7-11 7z',
   send: 'M4 12L20 4l-5 16-3-6.5zM12 13.5L20 4',
   calendar: 'M4 6h16v14H4zM4 10h16M8 3v4M16 3v4',
+  book: 'M5 5a2 2 0 0 1 2-2h12v15H7a2 2 0 0 0-2 2zM5 20a2 2 0 0 0 2 1h12M9 7h6M9 10h6',
+  bank: 'M3 9l9-5 9 5M5 10v8M9.5 10v8M14.5 10v8M19 10v8M3 20h18',
+  grid: 'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z',
+  link: 'M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1',
 };
 
 export function Icon({ name, size = 22, color = 'currentColor', width = 2, fill = 'none', style }) {

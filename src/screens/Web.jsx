@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Icon, Avatar, Toast } from '../components/Frames.jsx';
+import { WebHostItems } from '../components/Host.jsx';
 import usePhases from '../components/usePhases.js';
 import OnboardChat from './OnboardChat.jsx';
 import { rupees, LANGS } from '../i18n/index.js';
@@ -271,9 +272,12 @@ export default function WebApp({ w, d, t, setLang }) {
     <div className="webapp" lang={t.code}>
       {page !== 'checkout' && (
         <nav className="wside" aria-label="Dashboard">
+          <div className="wbrand">Razorpay <span>{t('host_dash')}</span></div>
           <div className="wshop">{t('shop')}</div>
+          <WebHostItems t={t} d={d} />
+          <div className="wgroup"><Icon name="book" size={18} />UdhaarPay</div>
           {nav.map(([id, label, icon]) => (
-            <button key={id} className={(page === id || (id === 'customers' && page === 'customer')) ? 'on' : ''} onClick={() => d({ type: 'shop', screen: id })}><Icon name={icon} size={18} />{t(label)}</button>
+            <button key={id} className={'wsub' + ((page === id || (id === 'customers' && page === 'customer')) ? ' on' : '')} onClick={() => d({ type: 'shop', screen: id })}><Icon name={icon} size={16} />{t(label)}</button>
           ))}
         </nav>
       )}

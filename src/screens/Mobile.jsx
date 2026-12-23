@@ -6,6 +6,7 @@ import { rupees, LANGS, bcpOf } from '../i18n/index.js';
 import { totals, forecast, RAJU_ENTRY } from '../world.js';
 import { planItems, statusLine, owingSorted, historyLine, initial, LETTER_COLORS, Checkout, EditLog, reminderLine } from './Shared.jsx';
 import OnboardChat from './OnboardChat.jsx';
+import { HostTop, SubTabs, HostNav } from '../components/Host.jsx';
 
 // One merchant app, drawn natively for iOS (p = 'ios') and Android Material (p = 'android').
 
@@ -37,20 +38,6 @@ const Btn = ({ p, kind = 'primary', onClick, children, style, tour }) => (
 function Switch({ p, on, onClick, label }) {
   return (
     <button role="switch" aria-checked={on} aria-label={label} className={(p === 'ios' ? 'i-switch' : 'a-switch') + (on ? ' on' : '')} onClick={onClick}><span /></button>
-  );
-}
-
-function Nav({ p, t, active, d }) {
-  const tabs = [['today', p === 'ios' ? 'today' : 'home', 'home'], ['customers', 'customers', 'users'], ['plan', 'ai_plan', 'spark'], ['settings', 'settings', 'gear']];
-  return (
-    <nav className={p === 'ios' ? 'i-tabs' : 'a-nav'}>
-      {tabs.map(([id, label, icon]) => (
-        <button key={id} className={active === id ? 'on' : ''} onClick={() => d({ type: 'shop', screen: id })}>
-          <span className="ic"><Icon name={icon} size={22} fill={active === id && p === 'ios' && icon === 'home' ? 'solid' : 'none'} /></span>
-          {t(label)}
-        </button>
-      ))}
-    </nav>
   );
 }
 
@@ -439,15 +426,17 @@ function AddCredit({ p, w, d, t }) {
 
 export default function MobileApp({ p, w, d, t, setLang }) {
   const s = w.shop;
-  if (s === 'onboard') return <div className={'app-' + p} lang={t.code}><OnboardChat p={p} w={w} d={d} t={t} setLang={setLang} /></div>;
+  if (s === 'onboard') return <div className={'app-' + p + ' hosted'} lang={t.code}><HostTop p={p} /><OnboardChat p={p} w={w} d={d} t={t} setLang={setLang} /></div>;
   if (s === 'checkout') return <div className={'app-' + p + ' web-in-phone'} lang={t.code}><Checkout w={w} d={d} t={t} compact /></div>;
   const active = { today: 'today', addCredit: 'today', approval: 'today', alert: 'today', customers: 'customers', customer: 'customers', plan: 'plan', settings: 'settings' }[s] || 'today';
   const Screen = { today: Today, customers: Customers, customer: Customer, plan: Plan, alert: Alert, approval: Approval, settings: Settings, addCredit: AddCredit }[s] || Today;
   return (
-    <div className={'app-' + p} lang={t.code}>
+    <div className={'app-' + p + ' hosted'} lang={t.code}>
+      <HostTop p={p} />
+      <SubTabs p={p} t={t} active={active} d={d} />
       <div className="app-main"><Screen p={p} w={w} d={d} t={t} /></div>
       <Toast toast={w.toast} t={t} />
-      <Nav p={p} t={t} active={active} d={d} />
+      <HostNav p={p} t={t} d={d} />
     </div>
   );
 }

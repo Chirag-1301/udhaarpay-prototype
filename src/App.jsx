@@ -275,7 +275,7 @@ export default function App() {
               {gallery ? galleryPanel : explore ? explorePanel : storyCard}
               <div className="webbar-side"><div className="col-label">{ts('shop_label')}</div>{shopControls}</div>
             </div>
-            <Browser title={'UdhaarPay · ' + t('w_dashboard')}>
+            <Browser title={'Razorpay ' + t('host_dash') + ' · UdhaarPay'}>
               <WebApp w={w} d={d} t={t} setLang={setShopLangFromApp} />
             </Browser>
             <Soundbox sb={w.soundbox} t={t} tEn={tEn} sound={sound} floating />

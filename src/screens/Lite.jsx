@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Icon, Avatar, Toast } from '../components/Frames.jsx';
+import { HostTop } from '../components/Host.jsx';
 import usePhases from '../components/usePhases.js';
 import OnboardChat from './OnboardChat.jsx';
 import { rupees, LANGS, bcpOf } from '../i18n/index.js';
@@ -192,6 +193,7 @@ export default function LiteApp({ w, d, t, setLang }) {
   }
   return (
     <div className="app-lite" lang={t.code}>
+      <HostTop p="lite" />
       {view}
       <Toast toast={w.toast} t={t} />
     </div>
