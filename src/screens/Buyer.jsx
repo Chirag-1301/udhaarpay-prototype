@@ -143,6 +143,7 @@ function BuyerScreen({ w, d, t, os = 'ios' }) {
           <button className="wa-btn" onClick={() => d({ type: 'upi', amount: 900, part: true })}>{t('wa_pay_part')}</button>
           <button className="wa-btn" onClick={() => d({ type: 'moreTime' })}>{t('wa_more_time')}</button>
         </div>
+        <button className="wa-foot" onClick={() => d({ type: 'stop' })}>{t('wa_stop_hint')}</button>
       </Bubble>
     </>
   );
@@ -170,6 +171,7 @@ function BuyerScreen({ w, d, t, os = 'ios' }) {
               <div className="standee-top"><Logo size={22} /> UdhaarPay</div>
               <QrArt />
               <div className="standee-shop">{shop}</div>
+              <div className="standee-stk">{t('stk_cam')}</div>
             </div>
             <div className="cam-corners" />
           </div>
@@ -221,7 +223,16 @@ function BuyerScreen({ w, d, t, os = 'ios' }) {
               <button className="wa-btn solid" onClick={() => d({ type: 'upi', amount: s.owes || 1840 })}>{t('wa_pay', { amount: owes })}</button>
               <button className="wa-btn" onClick={() => d({ type: 'upi', amount: 900, part: true })}>{t('wa_pay_part')}</button>
             </div>
+            <button className="wa-foot" onClick={() => d({ type: 'stop' })}>{t('wa_stop_hint')}</button>
             <div className="btime">{t('wa_seen')}</div></Bubble>
+        </WaShell>
+      );
+    case 'waStop':
+      return (
+        <WaShell t={t} os={os} title={shop} sub={t('wa_biz')}>
+          {w.reminders > 1 ? <Chip>{t.date('2027-02-03')} · 7:00 pm</Chip> : reminder}
+          <Bubble out time={w.reminders > 1 ? '9:12 am' : '7:04 pm'} ticks="blue">STOP</Bubble>
+          <Bubble pop>{t('wa_stopped', { shop, total: owes })}</Bubble>
         </WaShell>
       );
     case 'waAskMore':

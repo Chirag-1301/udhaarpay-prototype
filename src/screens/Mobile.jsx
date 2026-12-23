@@ -3,8 +3,8 @@ import { Icon, Avatar, Toast } from '../components/Frames.jsx';
 import DatePicker from '../components/DatePicker.jsx';
 import usePhases from '../components/usePhases.js';
 import { rupees, LANGS, bcpOf } from '../i18n/index.js';
-import { totals, RAJU_ENTRY } from '../world.js';
-import { planItems, statusLine, owingSorted, historyLine, initial, LETTER_COLORS, Checkout } from './Shared.jsx';
+import { totals, forecast, RAJU_ENTRY } from '../world.js';
+import { planItems, statusLine, owingSorted, historyLine, initial, LETTER_COLORS, Checkout, EditLog, reminderLine } from './Shared.jsx';
 import OnboardChat from './OnboardChat.jsx';
 
 // One merchant app, drawn natively for iOS (p = 'ios') and Android Material (p = 'android').
@@ -168,6 +168,7 @@ function Customers({ p, w, d, t }) {
           <div className="muted small">{t('due_month')}</div>
           <div className="big-amt">{rupees(T.total)}</div>
           <div className="muted small">{t('from_n', { n: T.owing.length, paid: rupees(T.paidSince) })}</div>
+          <div className="small fc-line"><Icon name="spark" size={14} />{t('fc_week', { amount: rupees(forecast(w).likely) })}</div>
         </div>
         <div className={p === 'ios' ? 'i-group' : 'a-group'}>
           {list.map((c) => <CustRow key={c.id} p={p} t={t} c={c} onClick={() => d({ type: 'shop', screen: 'customer', cust: c.id })} />)}
@@ -188,6 +189,7 @@ function Customer({ p, w, d, t }) {
           <div className="muted small">{t('owes_you')}</div>
           <div className="big-amt">{rupees(c.owes)}</div>
           <div className="muted small">{statusLine(t, c)}</div>
+          <div className="small rem-line">{reminderLine(t, w, c)}</div>
         </div>
         {w.learned && c.id === 'sunita' && <div className="learned"><Icon name="spark" size={16} color="#0F7A45" />{t('learned')}</div>}
         <div className={p === 'ios' ? 'i-section' : 'a-section'}>{t('history')}</div>
@@ -201,15 +203,17 @@ function Customer({ p, w, d, t }) {
           ))}
           {c.history.length === 0 && <div className="empty">—</div>}
         </div>
+        <div className={p === 'ios' ? 'i-section' : 'a-section'}>{t('lg_title')}</div>
+        <div className={p === 'ios' ? 'i-group' : 'a-group'}><EditLog t={t} c={c} /></div>
       </div>
       {c.owes > 0 ? (
         <div className="foot">
-          <Btn p={p} onClick={() => d({ type: 'remind', id: c.id })}>{t('send_reminder')}</Btn>
+          {!c.stopped && <Btn p={p} onClick={() => d({ type: 'remind', id: c.id })}>{t('send_reminder')}</Btn>}
           <div className="btnrow">
             <Btn p={p} kind="tonal" onClick={() => d({ type: 'call', id: c.id })}>{t('call')}</Btn>
             <Btn p={p} kind="outline" onClick={() => d({ type: 'cash', id: c.id })}>{t('record_cash')}</Btn>
           </div>
-          <Btn p={p} kind="text danger" onClick={() => d({ type: 'pause', id: c.id })}>{c.paused ? t('resume_rem') : t('stop_rem')}</Btn>
+          {!c.stopped && <Btn p={p} kind="text danger" onClick={() => d({ type: 'pause', id: c.id })}>{c.paused ? t('resume_rem') : t('stop_rem')}</Btn>}
         </div>
       ) : (
         <div className="foot"><div className="okbar"><Icon name="check" size={18} color="#0F7A45" width={3} />{t('paid_up')}</div></div>
@@ -371,7 +375,8 @@ function Settings({ p, w, d, t }) {
         </div>
         <div className={sec}>{t('set_plan')}</div>
         <div className={grp}>
-          <div className="set-item row"><div className="grow"><div>{t('set_sb')}</div><div className="muted small">{t('set_sb_dev')}</div></div></div>
+          <div className="set-item row"><div className="grow"><div>{t('set_sb')}</div><div className="muted small">{t('set_sb_dev')}</div></div><button className="link small" onClick={() => d({ type: 'sbTest' })}>{t('sb_test_btn')}</button></div>
+          <div className="set-item row"><div className="grow"><div>{t('set_qr')}</div><div className="muted small">{t('set_qr_v')}</div></div><button className="link small" onClick={() => d({ type: 'note', key: 'stk_saved' })}>{t('stk_dl')}</button></div>
           <button className="set-item row" onClick={() => d({ type: 'ob', step: 'wa' })}><div className="grow" style={{ textAlign: 'left' }}><div>{t('set_plan')}</div><div className="muted small">{t('set_plan_biz')}</div></div><Icon name="chev" size={18} /></button>
         </div>
       </div>

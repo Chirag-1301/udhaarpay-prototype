@@ -16,7 +16,7 @@ export const TOUR = [
   { focus: ['shop'], targets: ['plan-choices', 'approve-plan'], hint: 'tour9', done: (w) => w.planApproved, then: () => 'soft' },
   { focus: ['shop'], targets: ['next'], hint: 'tour10' },
   { focus: ['buyer'], targets: ['upi-pay', 'reminder-choices'], hint: 'tour11', hintFor: { 'upi-pay': 'tour11b' },
-    done: (w) => w.buyer === 'upiDone' || w.buyer === 'waNewDate', then: (w) => (w.buyer === 'upiDone' ? 'soft' : 'next'), hintNext: 'tour11c' },
+    done: (w) => w.buyer === 'upiDone' || w.buyer === 'waNewDate' || w.buyer === 'waStop', then: (w) => (w.buyer === 'upiDone' ? 'soft' : 'next'), hintNext: 'tour11c' },
   { focus: ['buyer', 'shop'], targets: ['next'], hint: 'tour12' },
   { focus: ['buyer', 'shop'], targets: ['alert-choices', 'alert-ask'], hint: 'tour13', done: (w) => w.alertActed, then: () => 'hard' },
   { focus: ['buyer', 'shop'], targets: ['appr-choices', 'appr-part'], hint: 'tour14', done: (w) => w.decided, then: () => 'hard' },

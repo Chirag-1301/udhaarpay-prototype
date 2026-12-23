@@ -25,23 +25,23 @@ const H = (date, amount, kind, time) => ({ date, amount, kind, time });
 
 // Balances at 18 Jan, 7:30 pm (before Sunita's ₹280). Histories are newest first.
 export const CUSTOMERS = [
-  { id: 'farida', tag: 'C-12', owes: 2350, due: '2027-01-25', channel: 'wa', record: 'rec_visits',
+  { id: 'farida', lang: 'hi', tag: 'C-12', owes: 2350, due: '2027-01-25', channel: 'wa', record: 'rec_visits',
     history: [H('2027-01-18', 90, 'credit', '18:48'), H('2027-01-09', 1160, 'credit'), H('2027-01-02', 1100, 'credit')] },
-  { id: 'sunita', tag: 'B-204', owes: 1560, due: '2027-01-31', channel: 'wa', record: 'rec_evening',
+  { id: 'sunita', lang: 'en', tag: 'B-204', owes: 1560, due: '2027-01-31', channel: 'wa', record: 'rec_evening',
     history: [H('2027-01-14', 160, 'credit', '18:12'), H('2027-01-09', 780, 'credit'), H('2027-01-03', 620, 'credit'), H('2026-12-31', -2100, 'paid')] },
-  { id: 'mohan', tag: 'A-7', owes: 620, due: '2027-01-31', channel: 'wa', record: 'rec_noremind',
+  { id: 'mohan', lang: 'kn', tag: 'A-7', owes: 620, due: '2027-01-31', channel: 'wa', record: 'rec_noremind',
     history: [H('2027-01-18', 140, 'credit', '19:12'), H('2027-01-18', 120, 'credit', '14:10'), H('2027-01-10', 360, 'credit'), H('2026-12-30', -700, 'paid')] },
-  { id: 'raju', tag: 'SMS', owes: 450, due: '2027-01-31', channel: 'sms', record: 'rec_sms',
+  { id: 'raju', lang: 'kn', tag: 'SMS', owes: 450, due: '2027-01-31', channel: 'sms', record: 'rec_sms',
     history: [H('2027-01-18', 60, 'sms', '18:30'), H('2027-01-08', 390, 'sms'), H('2026-12-31', -380, 'paid')] },
-  { id: 'suresh', tag: 'A-14', owes: 3240, due: '2027-02-10', channel: 'wa', record: 'rec_new',
+  { id: 'suresh', lang: 'en', tag: 'A-14', owes: 3240, due: '2027-02-10', channel: 'wa', record: 'rec_new',
     history: [H('2027-01-18', 540, 'credit', '16:40'), H('2027-01-18', 90, 'credit', '10:15'), H('2027-01-16', 610, 'credit'), H('2027-01-06', 2000, 'credit')] },
-  { id: 'imran', tag: 'D-3', owes: 2170, due: '2027-02-15', channel: 'wa', record: 'rec_ontime',
+  { id: 'imran', lang: 'hi', tag: 'D-3', owes: 2170, due: '2027-02-15', channel: 'wa', record: 'rec_ontime',
     history: [H('2027-01-18', 370, 'credit', '15:50'), H('2027-01-17', 600, 'credit'), H('2027-01-12', 1200, 'credit'), H('2027-01-10', -1100, 'paid'), H('2027-01-03', 1100, 'credit')] },
-  { id: 'geeta', tag: 'B-110', owes: 2100, due: '2027-01-31', channel: 'wa', record: 'rec_salary',
+  { id: 'geeta', lang: 'ta', tag: 'B-110', owes: 2100, due: '2027-01-31', channel: 'wa', record: 'rec_salary',
     history: [H('2027-01-18', 210, 'credit', '17:55'), H('2027-01-18', 130, 'credit', '11:40'), H('2027-01-12', 1760, 'credit'), H('2027-01-04', -1540, 'paid')] },
-  { id: 'meena', tag: 'C-11', owes: 1410, due: '2027-02-05', channel: 'wa', record: 'rec_late2',
+  { id: 'meena', lang: 'te', tag: 'C-11', owes: 1410, due: '2027-02-05', channel: 'wa', record: 'rec_late2',
     history: [H('2027-01-18', 210, 'credit', '13:20'), H('2027-01-15', 400, 'credit'), H('2027-01-12', -600, 'paid'), H('2027-01-04', 800, 'credit'), H('2027-01-02', 600, 'credit')] },
-  { id: 'anil', tag: 'D-8', owes: 680, due: '2027-02-07', channel: 'wa', record: 'rec_ontime',
+  { id: 'anil', lang: 'mr', tag: 'D-8', owes: 680, due: '2027-02-07', channel: 'wa', record: 'rec_ontime',
     history: [H('2027-01-18', 180, 'credit', '12:30'), H('2027-01-13', 500, 'credit'), H('2027-01-08', -450, 'paid'), H('2027-01-02', 450, 'credit')] },
 ];
 
@@ -64,7 +64,13 @@ export const RAJU_ENTRY = { amount: 60, time: '18:30', date: '2027-01-31' };
 
 export function baseWorld() {
   const cust = {};
-  for (const c of CUSTOMERS) cust[c.id] = { ...c, history: c.history.map((h) => ({ ...h })), paused: false, late: 0 };
+  for (const c of CUSTOMERS) {
+    // consent: the buyer's first WhatsApp message opts them in; keypad buyers are recorded by Ramesh
+    const credits = c.history.filter((h) => h.amount > 0);
+    const first = (credits[credits.length - 1] || c.history[c.history.length - 1]).date;
+    const log = [{ date: first, k: c.channel === 'sms' ? 'lg_optin_sms' : 'lg_optin' }];
+    cust[c.id] = { ...c, history: c.history.map((h) => ({ ...h })), paused: false, stopped: false, late: 0, sent: [], log };
+  }
   const w = {
     day: SETUP_DAY,
     clock: '10:30',
@@ -146,6 +152,19 @@ function announce(w, kind, amount, date) {
   if (kind === 'promise' && w.sbMode === 'off') { w.soundbox = null; return; }
   w.soundbox = { kind: kind === 'promise' && w.sbMode === 'amount' ? 'amount' : kind, amount, date, key: w.seq };
 }
+// edit history: every change, who made it, and whether the buyer confirmed
+function logAdd(w, id, k, vars, extra) {
+  const c = w.cust[id];
+  c.log = [{ date: w.day, k, vars: vars || {}, ...(extra || {}) }, ...(c.log || [])];
+}
+// reminders: at most 2 a week per customer (weeks run Sunday to Saturday)
+const weekStart = (iso) => addDays(iso, -new Date(iso + 'T12:00:00').getDay());
+export const sentThisWeek = (c, day) => (c.sent || []).filter((d) => d >= weekStart(day) && d <= day).length;
+export const nextWeek = (day) => addDays(weekStart(day), 7);
+export const REMINDER_CAP = 2;
+function markPlanSent(w) {
+  for (const c of Object.values(w.cust)) if (c.owes > 0 && !c.paused && planAct(w, c).act === 'remind') c.sent = [...(c.sent || []), w.day];
+}
 function toast(w, key, vars) {
   w.seq += 1;
   w.toast = { key, vars, id: w.seq };
@@ -211,7 +230,7 @@ export const STEPS = [
     w.day = MONTH_END; w.clock = '9:15'; w.buyerDevice = 'smart'; w.buyer = 'home'; w.shop = 'customers'; w.entries = [];
   } },
   { sec: 3, apply: (w) => { w.shop = 'plan'; } },
-  { sec: 3, apply: (w) => { w.planApproved = true; w.shop = 'plan'; toast(w, 'plan_approved', { n: 3 }); } },
+  { sec: 3, apply: (w) => { w.planApproved = true; markPlanSent(w); w.shop = 'plan'; toast(w, 'plan_approved', { n: 3 }); } },
   { sec: 3, apply: (w) => { w.reminders = 1; w.clock = '7:00'; w.buyer = 'waReminder'; w.shop = 'customer'; w.shopCust = 'sunita'; w.toast = null; } },
   { sec: 3, apply: (w) => { payIn(w, 1840); w.clock = '7:38'; w.buyer = 'upiDone'; w.shop = 'customer'; w.learned = true; } },
   // Ending B. The others the AI chose to wait for paid by themselves; Farida paid ₹1,000 when asked.
@@ -219,6 +238,7 @@ export const STEPS = [
     undoPay(w); w.learned = false; w.buyerNote = null; w.lastPaid = null;
     pay(w, 'raju', 450, '2027-02-02'); pay(w, 'mohan', 620, '2027-02-02'); pay(w, 'farida', 1000, '2027-02-03');
     pay(w, 'geeta', 1890, '2027-02-04'); pay(w, 'meena', 1410, '2027-02-05'); pay(w, 'anil', 680, '2027-02-06');
+    w.cust.sunita.sent = [...w.cust.sunita.sent, '2027-02-03'];
     w.day = DAY_ALERT; w.clock = '9:10'; w.reminders = 2; w.buyer = 'waReminder2'; w.shop = 'alert'; w.soundbox = null;
   } },
   // 9 Feb, 6:45 pm: Sunita is back at the counter and asks for ₹250 more.
@@ -278,18 +298,39 @@ export function reducer(state, a) {
       w.buyer = 'smsPaid'; announce(w, 'paid', amt); break;
     }
     case 'upi': w.upiAmount = a.amount; w.buyer = 'upi'; break;
-    case 'moreTime': w.buyer = 'waNewDate'; w.cust.sunita.due = addDays(w.cust.sunita.due, 7); break;
+    case 'moreTime': w.buyer = 'waNewDate'; w.cust.sunita.due = addDays(w.cust.sunita.due, 7); logAdd(w, 'sunita', 'lg_moved_buyer', { name: 'sunita', date: w.cust.sunita.due }); break;
+    case 'stop': {
+      // the buyer replies STOP: every reminder to her ends, and Ramesh is told
+      const c = w.cust.sunita;
+      c.paused = true; c.stopped = true; w.buyer = 'waStop';
+      logAdd(w, 'sunita', 'lg_stop', { name: 'sunita' });
+      toast(w, 'stop_by', { name: 'sunita' }); break;
+    }
     case 'approvePlan': {
       w.planApproved = true;
+      markPlanSent(w);
       const n = Object.values(w.cust).filter((c) => planAct(w, c).act === 'remind').length;
       toast(w, 'plan_approved', { n }); break;
     }
     case 'planEdit': w.planEdits = { ...w.planEdits, [a.id]: { ...(w.planEdits[a.id] || {}), ...a.edit } }; w.planApproved = false; break;
-    case 'remind': toast(w, 'reminder_sent', { name: a.id }); w.reminders += a.id === 'sunita' ? 1 : 0; break;
-    case 'pause': w.alertActed = true; w.cust[a.id].paused = !w.cust[a.id].paused; toast(w, w.cust[a.id].paused ? 'stopped_for' : 'resumed_for', { name: a.id }); break;
+    case 'remind': {
+      const c = w.cust[a.id];
+      if (c.paused) { toast(w, 'rem_off', { name: a.id }); break; }
+      if (sentThisWeek(c, w.day) >= REMINDER_CAP) { toast(w, 'rem_cap', { name: a.id, date: nextWeek(w.day) }); break; }
+      c.sent = [...(c.sent || []), w.day];
+      toast(w, 'reminder_sent', { name: a.id }); w.reminders += a.id === 'sunita' ? 1 : 0; break;
+    }
+    case 'pause': {
+      w.alertActed = true; const c = w.cust[a.id];
+      // after the buyer's STOP only the buyer can turn reminders back on
+      if (c.stopped) { toast(w, 'rem_stopped', { name: a.id }); break; }
+      c.paused = !c.paused;
+      logAdd(w, a.id, c.paused ? 'lg_paused' : 'lg_resumed');
+      toast(w, c.paused ? 'stopped_for' : 'resumed_for', { name: a.id }); break;
+    }
     case 'call': w.alertActed = true; toast(w, 'calling', { name: a.id }); break;
     case 'moreDays': w.alertActed = true; {
-      const c = w.cust[a.id]; c.due = addDays(w.day, 7); toast(w, 'more_days_done', { name: a.id, date: c.due }); break;
+      const c = w.cust[a.id]; c.due = addDays(w.day, 7); logAdd(w, a.id, 'lg_moved_shop', { date: c.due }); toast(w, 'more_days_done', { name: a.id, date: c.due }); break;
     }
     case 'cash': {
       // cash settles the whole tab, and the buyer gets a receipt
@@ -311,6 +352,7 @@ export function reducer(state, a) {
       const h = c.history.find((x) => x.date === w.day && x.amount === e.amount && x.time === e.time);
       if (h) h.amount = a.amount;
       w.fix = { key: e.key, id: e.id, from: e.amount, to: a.amount, status: 'pending' };
+      logAdd(w, e.id, a.amount <= 0 ? 'lg_remove' : 'lg_fix', { from: e.amount, to: a.amount, name: e.id }, { fix: e.key, status: 'pending' });
       if (a.amount <= 0) { w.entries = w.entries.filter((x) => x.key !== e.key); c.history = c.history.filter((x) => x !== h); }
       else e.amount = a.amount;
       w.seq += 1;
@@ -318,7 +360,11 @@ export function reducer(state, a) {
       toast(w, a.amount <= 0 ? 'fix_removed' : 'fix_sent', { name: e.id, amount: a.amount });
       break;
     }
-    case 'fixReply': if (w.fix) { w.fix.status = a.ok ? 'ok' : 'disputed'; toast(w, a.ok ? 'fix_okd' : 'fix_badd', { name: w.fix.id }); } break;
+    case 'fixReply': if (w.fix) {
+      w.fix.status = a.ok ? 'ok' : 'disputed';
+      const l = (w.cust[w.fix.id].log || []).find((x) => x.fix === w.fix.key); if (l) l.status = w.fix.status;
+      toast(w, a.ok ? 'fix_okd' : 'fix_badd', { name: w.fix.id });
+    } break;
     case 'alert': w.alertActed = true; w.alertDone = true; toast(w, 'alert_done', { amount: '₹900' }); break;
     case 'request': w.alertActed = true; w.request = { id: 'sunita', amount: 250 }; w.shop = 'approval'; w.buyer = 'waAskMore'; w.requestDone = null; announce(w, 'chime'); break;
     case 'decide': w.decided = true; {
@@ -331,6 +377,9 @@ export function reducer(state, a) {
     case 'limit': w.limit = a.value; break;
     case 'autoSend': w.autoSend = a.value ?? !w.autoSend; break;
     case 'sbMode': w.sbMode = a.value; break;
+    case 'sbTest': announce(w, 'test'); break;
+    case 'note': toast(w, a.key, a.vars); break;
+    case 'buyerLang': w.cust.sunita.lang = a.code; break;
     case 'ob': w.obTurn = a.step === 'wa' ? 5 : 0; w.obTarget = 0; w.auto = null; w.shop = 'onboard'; w.onboarded = false; break;
     case 'obNext': w.obTurn = Math.min(7, (w.obTurn || 0) + 1); break;
     case 'obDone': w.onboarded = true; w.shop = 'today'; w.auto = null; break;
@@ -402,3 +451,33 @@ export function weeks(w, n = 6) {
   }
   return out;
 }
+
+// ---------- money likely to come in, day by day ----------
+// Each customer's chance of paying comes from their track record; overdue tabs are less likely.
+// Customers due in the next week are expected on their promise date; due or late ones on the day
+// the AI reminds them (or the next day if it waits). Ask amounts (part payments) count instead of the tab.
+const LIKELY = { rec_ontime: 0.95, rec_noremind: 0.9, rec_evening: 0.85, rec_salary: 0.85, rec_sms: 0.8, rec_new: 0.6, rec_late2: 0.6, rec_visits: 0.4 };
+export function forecast(w, n = 7) {
+  const days = Array.from({ length: n }, (_, i) => ({ date: addDays(w.day, i), amount: 0, people: 0 }));
+  let due = 0;
+  for (const c of Object.values(w.cust)) {
+    if (c.owes <= 0) continue;
+    let date; let amount = c.owes; let p = LIKELY[c.record] || 0.6;
+    if (c.due > w.day) {
+      if (daysBetween(w.day, c.due) >= n) continue;
+      date = c.due;
+    } else {
+      const a = planAct(w, c);
+      date = a.act === 'remind' ? w.day : addDays(w.day, 1);
+      if (a.ask) amount = a.ask;
+      if (c.late > 7) p = Math.min(p, 0.5);
+    }
+    if (c.paused) p *= 0.5;
+    due += c.owes;
+    const day = days.find((x) => x.date === date);
+    if (day) { day.amount += Math.round((amount * p) / 10) * 10; day.people += 1; }
+  }
+  const likely = days.reduce((s, x) => s + x.amount, 0);
+  return { days, likely, due };
+}
+

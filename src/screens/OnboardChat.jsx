@@ -164,7 +164,8 @@ function PlanCard({ t, w, auto, onDone }) {
 function QrCard({ t, w, d }) {
   return (
     <Card title={t('ob_qr_t')}>
-      <div className="qr-card"><QrArt size={124} /><div>{t('shop')}</div></div>
+      <div className="qr-card"><QrArt size={124} /><div>{t('shop')}</div><div className="qr-stk">{t('stk_cam')}</div></div>
+      <button className="obc-btn tonal" onClick={() => d({ type: 'note', key: 'stk_saved' })}>{t('stk_dl')}</button>
       <div className="obc-limit">
         <div className="small">{t('set_limit')}</div>
         <div className="slider-row"><input type="range" min="0" max="3000" step="100" value={w.limit} aria-label={t('set_limit')} onChange={(e) => d({ type: 'limit', value: Number(e.target.value) })} /><b>{rupees(w.limit)}</b></div>

@@ -44,6 +44,8 @@ export default function App() {
   const ts = makeT(siteLang);
   const t = makeT(shopLang);
   const tb = makeT(buyerLang);
+  // Sunita's reminders go in the language picked for her phone
+  useEffect(() => { if (w.cust.sunita.lang !== buyerLang) d({ type: 'buyerLang', code: buyerLang }); }, [buyerLang, w.cust.sunita.lang]);
 
   const goStep = useCallback((i) => {
     const n = Math.max(0, Math.min(STEPS.length - 1, i));

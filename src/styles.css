@@ -721,3 +721,16 @@ button.obc-field { text-align: left; font: inherit; color: inherit; background: 
 .ho-dock { margin-top: auto; display: flex; gap: 18px; background: rgba(255,255,255,.18); padding: 14px 18px; border-radius: 28px; }
 .ho-dock i { width: 56px; height: 56px; border-radius: 15px; display: block; }
 .ho-skip { position: absolute; top: 16px; right: 20px; z-index: 2; background: rgba(255,255,255,.94); border: 0; color: #072654; font-weight: 700; font-size: 14px; padding: 8px 18px; border-radius: 999px; cursor: pointer; box-shadow: 0 4px 12px rgba(7,38,84,.15); }
+
+/* deck-aligned Must-haves: sticker line, reminder rules, edit history, forecast, STOP */
+.qr-stk { font-size: 12px; font-weight: 600; opacity: .92; text-align: center; max-width: 180px; }
+.standee-stk { font-size: 10px; font-weight: 600; opacity: .9; text-align: center; max-width: 150px; line-height: 1.25; }
+.rem-line { margin-top: 6px; color: var(--muted, #5B6170); }
+.fc-line { margin-top: 6px; display: flex; gap: 6px; align-items: center; color: var(--good); font-weight: 600; }
+.dot.log { background: #9AA3B2; width: 7px; height: 7px; }
+.hist.log { font-size: 12.5px; color: #4A5060; }
+.wa-foot { display: block; margin-top: 8px; padding: 0; border: 0; background: none; color: #667781; font-size: 12px; text-align: left; font-family: inherit; text-decoration: underline; text-underline-offset: 2px; }
+.wfc { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 8px; align-items: end; margin: 4px 0 8px; }
+.wfc-day { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.wfc-bar { height: 56px; width: 100%; display: flex; align-items: flex-end; justify-content: center; }
+.wfc-bar div { width: 60%; max-width: 34px; min-height: 2px; background: var(--navy, #072654); border-radius: 4px 4px 0 0; }

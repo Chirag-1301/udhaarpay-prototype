@@ -43,6 +43,7 @@ export function soundboxText(sb, t) {
   if (sb.kind === 'promise') return t('sb_promise', { amount: rupees(sb.amount), date: t.dateLong(sb.date) });
   if (sb.kind === 'paid') return t('sb_paid', { amount: rupees(sb.amount) });
   if (sb.kind === 'amount') return t('sb_amount_only', { amount: rupees(sb.amount) });
+  if (sb.kind === 'test') return t('sb_test');
   return t('sb_chime_text');
 }
 
@@ -64,7 +65,7 @@ export default function Soundbox({ sb, t, tEn, sound, floating }) {
 
   if (!shown) return null;
   const label = shown.kind === 'paid' ? t('sb_pay_tone') : shown.kind === 'chime' ? t('sb_chime') : t('sb_credit_tone');
-  const display = shown.kind === 'chime' ? '•' : rupees(shown.amount) + (shown.kind === 'paid' ? ' ✓' : shown.kind === 'amount' ? '' : ' · ' + t.date(shown.date));
+  const display = shown.kind === 'chime' ? '•' : shown.kind === 'test' ? '✓' : rupees(shown.amount) + (shown.kind === 'paid' ? ' ✓' : shown.kind === 'amount' ? '' : ' · ' + t.date(shown.date));
   return (
     <div className={'soundbox' + (floating ? ' floating' : '')} role="status" aria-live="polite" lang={t.code}>
       <div className="sb-device" aria-hidden="true">

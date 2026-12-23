@@ -3,8 +3,8 @@ import { Icon, Avatar, Toast } from '../components/Frames.jsx';
 import usePhases from '../components/usePhases.js';
 import OnboardChat from './OnboardChat.jsx';
 import { rupees, LANGS } from '../i18n/index.js';
-import { totals, weeks, RAJU_ENTRY } from '../world.js';
-import { planItems, statusLine, owingSorted, historyLine, initial, LETTER_COLORS, Checkout } from './Shared.jsx';
+import { totals, weeks, forecast, RAJU_ENTRY } from '../world.js';
+import { planItems, statusLine, owingSorted, historyLine, initial, LETTER_COLORS, Checkout, EditLog, reminderLine } from './Shared.jsx';
 
 function nextStep(w, t, c) {
   if (c.owes <= 0) return t('w_nothing');
@@ -130,6 +130,7 @@ function Overview({ w, d, t }) {
           {bucket('b3', t('w_30'), '#B3261E')}
         </div>
       </div>
+      <Forecast w={w} t={t} />
       <div className="wpanel flush">
         <div className="row-between pad"><h3>{t('w_table_t')}</h3>
           {w.planApproved ? <span className="good small">{t('plan_approved', { n: planItems(w, t).remind })}</span> : <button className="wlink strong" data-tour="see-plan" onClick={() => d({ type: 'shop', screen: 'plan' })}>{t('see_todays_plan')} →</button>}
@@ -137,6 +138,27 @@ function Overview({ w, d, t }) {
         <CustomerTable w={w} d={d} t={t} rows={owingSorted(w)} />
       </div>
     </>
+  );
+}
+
+// Settlement forecast: money likely to come in each day this week, from each customer's track record.
+function Forecast({ w, t }) {
+  const F = forecast(w);
+  const max = Math.max(1, ...F.days.map((x) => x.amount));
+  return (
+    <div className="wpanel">
+      <div className="row-between"><h3>{t('fc_title')}</h3><span className="small"><b>{t('fc_total', { amount: rupees(F.likely), due: rupees(F.due) })}</b></span></div>
+      <div className="wfc" role="img" aria-label={t('fc_title')}>
+        {F.days.map((x) => (
+          <div key={x.date} className="wfc-day">
+            <span className="small">{x.amount ? rupees(x.amount) : '—'}</span>
+            <div className="wfc-bar"><div style={{ height: Math.round((x.amount / max) * 56) }} /></div>
+            <span className="small muted">{t.date(x.date)}</span>
+          </div>
+        ))}
+      </div>
+      <div className="small muted">{t('fc_note')}</div>
+    </div>
   );
 }
 
@@ -187,14 +209,17 @@ function CustomerPage({ w, d, t }) {
       <div className="wpanel side">
         <div className="row"><Avatar letter={initial(t, c.id)} color={LETTER_COLORS[c.id]} size={44} /><div><h3 style={{ margin: 0 }}>{t.who(c.id)} · {c.tag}</h3><div className="small muted">{statusLine(t, c)}</div></div></div>
         <div className="muted small" style={{ marginTop: 12 }}>{t('owes_you')}</div><div className="big-amt">{rupees(c.owes)}</div>
+        <div className="small rem-line">{reminderLine(t, w, c)}</div>
         {w.learned && c.id === 'sunita' && <div className="learned"><Icon name="spark" size={16} color="#0F7A45" />{t('learned')}</div>}
         <div className="small muted" style={{ marginTop: 10 }}>{t('history')}</div>
         {c.history.slice(0, 4).map((h, i) => <div key={i} className="hist"><span className={'dot ' + (h.amount < 0 ? 'g' : '')} /><span className="grow">{historyLine(t, h)}</span><span>{h.amount > 0 ? '+' : '−'}{rupees(Math.abs(h.amount))}</span></div>)}
+        <div className="small muted" style={{ marginTop: 10 }}>{t('lg_title')}</div>
+        <EditLog t={t} c={c} n={3} />
         {c.owes <= 0 ? <div className="good small" style={{ marginTop: 12 }}>✓ {t('paid_up')}</div> : <div className="btnrow wrap" style={{ marginTop: 12 }}>
-          <button className="wbtn" onClick={() => d({ type: 'remind', id: c.id })}>{t('send_reminder')}</button>
+          {!c.stopped && <button className="wbtn" onClick={() => d({ type: 'remind', id: c.id })}>{t('send_reminder')}</button>}
           <button className="wbtn ghost" onClick={() => d({ type: 'call', id: c.id })}>{t('call')}</button>
           <button className="wbtn ghost" onClick={() => d({ type: 'cash', id: c.id })}>{t('record_cash')}</button>
-          <button className="wbtn ghost bad" onClick={() => d({ type: 'pause', id: c.id })}>{c.paused ? t('resume_rem') : t('stop_rem')}</button>
+          {!c.stopped && <button className="wbtn ghost bad" onClick={() => d({ type: 'pause', id: c.id })}>{c.paused ? t('resume_rem') : t('stop_rem')}</button>}
         </div>}
       </div>
     </div>
@@ -220,7 +245,9 @@ function Rules({ w, d, t }) {
         <div className="small">{t('set_plan_biz')}</div>
         <button className="wlink strong" style={{ marginTop: 8 }} onClick={() => d({ type: 'ob', step: 'wa' })}>{t('ob_wa_t')} →</button>
         <h3 style={{ marginTop: 18 }}>{t('set_sb')}</h3>
-        <div className="small">{t('set_sb_dev')}</div>
+        <div className="small">{t('set_sb_dev')} · <button className="wlink" onClick={() => d({ type: 'sbTest' })}>{t('sb_test_btn')}</button></div>
+        <h3 style={{ marginTop: 18 }}>{t('set_qr')}</h3>
+        <div className="small"><button className="wlink" onClick={() => d({ type: 'note', key: 'stk_saved' })}>{t('stk_dl')}</button></div>
         <h3 style={{ marginTop: 18 }}>{t('set_cust_msgs')}</h3>
         <div className="small">{t('set_cust_msgs_v')}</div>
       </div>

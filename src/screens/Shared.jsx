@@ -1,6 +1,7 @@
 import React from 'react';
 import { rupees } from '../i18n/index.js';
-import { totals, planAct } from '../world.js';
+import { totals, planAct, sentThisWeek, REMINDER_CAP } from '../world.js';
+import { LANGS } from '../i18n/index.js';
 import { Icon } from '../components/Frames.jsx';
 
 export const LETTER_COLORS = { sunita: '#8B5E3C', mohan: '#1F6E8C', meena: '#5B6B8C', raju: '#2F6B4F', farida: '#7A5AA6', geeta: '#B0477A', suresh: '#A65A2E', imran: '#6B4E9B', anil: '#B3261E' };
@@ -53,6 +54,32 @@ export function owingSorted(w) {
 export function historyLine(t, h) {
   const what = h.kind === 'paid' ? t('h_paid') : h.kind === 'cash' ? t('h_cash') : h.kind === 'sms' ? t('h_credit_sms') : t('h_credit');
   return t.date(h.date) + ' · ' + what;
+}
+
+// Edit history: who changed what, when, and whether the buyer confirmed it.
+export function logLine(t, l) {
+  const vars = { ...(l.vars || {}) };
+  if (vars.name) vars.name = t.who(vars.name);
+  for (const k of ['from', 'to']) if (typeof vars[k] === 'number') vars[k] = rupees(vars[k]);
+  if (vars.date) vars.date = t.date(vars.date);
+  let text = t(l.k, vars);
+  if (l.status === 'pending') text += ' · ' + t('lg_wait', vars);
+  if (l.status === 'ok') text += ' · ' + t('lg_ok', vars);
+  if (l.status === 'disputed') text += ' · ' + t('lg_bad', vars);
+  return t.date(l.date) + ' · ' + text;
+}
+export function EditLog({ t, c, n = 4, cls = 'hist' }) {
+  return (c.log || []).slice(0, n).map((l, i) => (
+    <div key={i} className={cls + ' log'}><span className="dot log" /><span className="grow">{logLine(t, l)}</span></div>
+  ));
+}
+
+// Reminders go on the buyer's own channel and language, 9 am to 7 pm, at most 2 a week.
+export function reminderLine(t, w, c) {
+  if (c.stopped) return t('rem_stopped', { name: t.who(c.id) });
+  if (c.paused) return t('rem_off', { name: t.who(c.id) });
+  const lang = (LANGS.find((l) => l.code === c.lang) || LANGS[0]).label;
+  return t('rem_line', { channel: c.channel === 'sms' ? 'SMS' : 'WhatsApp', lang, n: sentThisWeek(c, w.day), cap: REMINDER_CAP });
 }
 
 // The distributor's checkout, shown in a phone browser or the web frame (coming soon).
