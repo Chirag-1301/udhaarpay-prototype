@@ -1,6 +1,6 @@
 # UdhaarPay · concept prototype
 
-A clickable prototype for **UdhaarPay**, a "pay later" tab for kirana shops, built for the Razorpay AI PM take-home (Track 2: Razorpay in your pocket).
+A clickable prototype for **UdhaarPay**, an interest-free credit tab (udhaar) for kirana shops, built for the Razorpay AI PM take-home (Track 2: Razorpay in your pocket).
 
 > Concept only. Every name, number and shop in it is made up, and it is not a Razorpay product.
 
@@ -10,6 +10,7 @@ A clickable prototype for **UdhaarPay**, a "pay later" tab for kirana shops, bui
 - **Four shopkeeper interfaces:** iPhone, Android (Material), Lite (big buttons and read-aloud for first-time phone users) and a web dashboard with analytics.
 - **Seven languages:** English, Hindi, Bengali, Marathi, Telugu, Tamil and Kannada. Set the site, the shopkeeper app and the buyer's messages separately.
 - **Guided story or free tapping.** Sixteen story steps cover setup, the buyer flow, the shopkeeper flow, AI collection, what happens when she doesn't pay, and online business payments (coming soon). Turn on *Free explore* to jump to any screen.
+- **All features.** The deck's ten features in its ranked order. Each part of the four built (Must) features has a *Show me* button that opens it on the right device; the six later features carry their MoSCoW tag.
 - **Soundbox.** It slides in only when it speaks, with a tone and a spoken line in the shop's language. Turn sound on with the speaker button.
 
 Keyboard: ← and → move through the story.

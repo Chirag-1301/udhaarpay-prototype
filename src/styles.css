@@ -758,3 +758,4 @@ button.obc-field { text-align: left; font: inherit; color: inherit; background: 
 .story.gallery.compact .gal-now { top: -14px; }
 .gallery .ex-title { font-size: 12.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; color: #4A5468; margin: 16px 0 8px; }
 .gallery .gal-group:first-child .ex-title { margin-top: 12px; }
+.gallery .ex-title .gal-tag { margin-left: 8px; font-style: normal; text-transform: none; letter-spacing: 0; font-size: 11px; border-radius: 6px; padding: 1px 6px; background: #DCEBFF; color: #072654; }
