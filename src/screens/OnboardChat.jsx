@@ -18,6 +18,10 @@ const PAN_NAME = 'RAMESH KUMAR';
 // the story fills the cards in by itself; this slows the whole chat down so it is easy to follow
 const SLOW = 1.4;
 const slow = (times) => times.map((ms) => Math.round(ms * SLOW));
+// everything up to and including the WhatsApp Business connect plays quickly: it is routine checks
+const FAST = 0.4;
+const fast = (times) => times.map((ms) => Math.round(ms * FAST));
+const FAST_TURNS = ['lang', 'phone', 'pan', 'bank', 'shop', 'link'];
 
 function Bot({ p, t, keys, vars }) {
   const text = keys.map((k) => t(k, vars)).join(' ');
@@ -59,7 +63,7 @@ function Button({ children, onClick, press, kind = 'primary', disabled, tour }) 
 // ---------- the cards ----------
 
 function LangCard({ t, auto, onDone, setLang }) {
-  const ph = useScript(slow([500, 900]), auto, onDone, 'lang');
+  const ph = useScript(fast([500, 900]), auto, onDone, 'lang');
   return (
     <div className="obc-langs">
       {LANGS.map((l) => (
@@ -73,7 +77,7 @@ function LangCard({ t, auto, onDone, setLang }) {
 
 function PhoneCard({ t, auto, onDone }) {
   const [go, setGo] = useState(false);
-  const ph = useScript(slow([300, 380, 460, 540, 620, 700, 1150, 1350, 1900]), auto || go, onDone, 'phone');
+  const ph = useScript(fast([300, 380, 460, 540, 620, 700, 1150, 1350, 1900]), auto || go, onDone, 'phone');
   const code = '482916';
   return (
     <Card title={t('otp_title')} src={PHONE}>
@@ -88,7 +92,7 @@ function PhoneCard({ t, auto, onDone }) {
 function PanCard({ t, auto, onDone }) {
   const [go, setGo] = useState(false);
   const typing = Array.from({ length: PAN.length }, (_, i) => 350 + i * 70);
-  const ph = useScript(slow([...typing, 1450, 1650, 2450, 3200]), auto || go, onDone, 'pan');
+  const ph = useScript(fast([...typing, 1450, 1650, 2450, 3200]), auto || go, onDone, 'pan');
   const n = PAN.length;
   const shown = PAN.slice(0, Math.min(n, ph));
   return (
@@ -107,7 +111,7 @@ function PanCard({ t, auto, onDone }) {
 
 function BankCard({ t, auto, onDone }) {
   const [go, setGo] = useState(false);
-  const ph = useScript(slow([500, 700, 1600, 2300]), auto || go, onDone, 'bank');
+  const ph = useScript(fast([500, 700, 1600, 2300]), auto || go, onDone, 'bank');
   return (
     <Card title={t('bank_title')}>
       <div className="obc-bank"><span className="obc-bank-ic"><Icon name="card" size={18} /></span><div className="grow"><b>{t('bank_acct')}</b><div className="muted small">IFSC UDHR0004412</div></div></div>
@@ -120,7 +124,7 @@ function BankCard({ t, auto, onDone }) {
 
 function ShopCard({ t, auto, onDone }) {
   const [go, setGo] = useState(false);
-  const ph = useScript(slow([700, 900]), auto || go, onDone, 'shop');
+  const ph = useScript(fast([700, 900]), auto || go, onDone, 'shop');
   return (
     <Card>
       <div className="obc-shop"><b>{t('shop')}</b><div className="muted small">{t('shop_cat')}</div><div className="muted small">{t('set_sb_dev')}</div></div>
@@ -131,7 +135,7 @@ function ShopCard({ t, auto, onDone }) {
 
 function ConnCard({ t, auto, onDone }) {
   const [go, setGo] = useState(false);
-  const ph = useScript(slow([700, 900, 1900, 2500]), auto || go, onDone, 'conn');
+  const ph = useScript(fast([700, 900, 1900, 2500]), auto || go, onDone, 'conn');
   return (
     <Card title={t('ob_conn_t')} src={PHONE}>
       <ol className="obc-steps">{[1, 2, 3].map((i) => <li key={i}>{t('ob_conn_' + i)}</li>)}</ol>
@@ -206,7 +210,8 @@ export default function OnboardChat({ p, w, d, t, setLang }) {
   const turn = Math.max(0, Math.min(w.obTurn || 0, OB_TURNS.length - 1));
   const auto = w.auto === 'ob' && turn < (w.obTarget || 0);
   // each new turn arrives after a short "typing" pause, then its card
-  const ph = usePhases(p === 'lite' ? [1, 2] : slow([550, 850]), 'ob:' + turn + ':' + (w.stamp || 0), true);
+  const pause = FAST_TURNS.includes(OB_TURNS[turn]) ? fast([550, 850]) : slow([550, 850]);
+  const ph = usePhases(p === 'lite' ? [1, 2] : pause, 'ob:' + turn + ':' + (w.stamp || 0), true);
   const body = useRef(null);
   useEffect(() => {
     const el = body.current;
