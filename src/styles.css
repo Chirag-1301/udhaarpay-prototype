@@ -734,3 +734,27 @@ button.obc-field { text-align: left; font: inherit; color: inherit; background: 
 .wfc-day { display: flex; flex-direction: column; align-items: center; gap: 4px; }
 .wfc-bar { height: 56px; width: 100%; display: flex; align-items: flex-end; justify-content: center; }
 .wfc-bar div { width: 60%; max-width: 34px; min-height: 2px; background: var(--navy, #072654); border-radius: 4px 4px 0 0; }
+
+/* All features gallery */
+.pill.gal { display: inline-flex; align-items: center; gap: 6px; }
+.gal-wrap { display: contents; }
+.story.gallery { max-height: calc(100vh - 150px); overflow-y: auto; }
+.story.gallery h1 { font-size: 26px; }
+.story.gallery > p { font-size: 15px; }
+.gal-now { position: sticky; top: -24px; z-index: 1; margin: 14px -6px 0; padding: 10px 12px; border-radius: 12px; background: #EAF2FF; border: 1px solid #BFD8FF; display: flex; flex-direction: column; gap: 2px; font-size: 14px; color: var(--navy); }
+.gal-grid { display: flex; flex-wrap: wrap; gap: 7px; }
+.gal-btn { display: inline-flex; align-items: center; gap: 6px; border: 1px solid #C9D8F0; background: #F5F9FF; border-radius: 10px; padding: 7px 11px; font-size: 13.5px; font-weight: 600; color: var(--navy); }
+.gal-btn svg { color: var(--blue); }
+.gal-btn:hover { border-color: var(--blue); }
+.gal-btn.on { background: #1A6FD6; border-color: #1A6FD6; color: #fff; } .gal-btn.on svg { color: #fff; }
+.gal-later { display: inline-flex; align-items: center; gap: 6px; border: 1px dashed #B9C1CE; border-radius: 10px; padding: 6px 10px; font-size: 13px; color: #5B6475; background: #fff; }
+.gal-later i { font-style: normal; font-size: 11px; font-weight: 700; border-radius: 6px; padding: 1px 6px; background: #EEF1F6; color: #4A5468; }
+.gal-later.should i { background: #E3ECFB; color: #072654; }
+.story.gallery .story-btns { margin-top: 18px; }
+.story.gallery.compact { flex: 1; max-height: 330px; padding: 14px 18px; }
+.story.gallery.compact h1 { font-size: 21px; margin: 4px 0; }
+.story.gallery.compact .gal-groups { columns: 2 320px; column-gap: 22px; }
+.story.gallery.compact .gal-group { break-inside: avoid; }
+.story.gallery.compact .gal-now { top: -14px; }
+.gallery .ex-title { font-size: 12.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; color: #4A5468; margin: 16px 0 8px; }
+.gallery .gal-group:first-child .ex-title { margin-top: 12px; }

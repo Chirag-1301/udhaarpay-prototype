@@ -1,5 +1,6 @@
 import React, { useEffect, useReducer, useState, useCallback, useRef } from 'react';
 import { Analytics } from '@vercel/analytics/react';
+import Gallery from './components/Gallery.jsx';
 import { LANGS, makeT } from './i18n/index.js';
 import { STEPS, SECTIONS, worldAt, reducer } from './world.js';
 import { Logo, Icon, IPhone, AndroidPhone, LitePhone, KeypadPhone, Browser } from './components/Frames.jsx';
@@ -33,6 +34,8 @@ export default function App() {
   const [device, setDevice] = useState('ios');
   const [buyerOs, setBuyerOs] = useState('ios');
   const [explore, setExplore] = useState(false);
+  const [gallery, setGallery] = useState(false); // "All features": every deck part, each with Show me
+  const [galSel, setGalSel] = useState(null);
   const [sound, setSound] = useState(true);
   const [step, setStep] = useState(0);
   const [tour, setTour] = useState(true); // guided tips: highlight what to click, blur the rest
@@ -62,17 +65,29 @@ export default function App() {
   // changing the site language also changes the apps, so a reviewer only needs one switch
   const changeSite = (code) => { setSiteLang(code); setShopLang(code); setBuyerLang(code); };
 
+  // Show me: rebuild the story's world at that part's moment, on the device it needs
+  const openGallery = () => { setGallery(true); setExplore(false); setGalSel(null); };
+  const showPart = (p) => {
+    setGalSel(p.id); setExplore(false); setGallery(true);
+    setDevice((cur) => p.dev || (cur === 'web' || cur === 'lite' ? 'ios' : cur));
+    if (p.lang) changeSite(siteLang === p.lang ? 'ta' : p.lang);
+    const w2 = { ...worldAt(p.step), stamp: Date.now() };
+    if (p.prep) p.prep(w2);
+    setStep(p.step);
+    d({ type: 'set', world: w2 });
+  };
+
   useEffect(() => {
     const onKey = (e) => {
       const tag = (e.target.tagName || '').toLowerCase();
-      if (tag === 'input' || tag === 'select' || tag === 'textarea' || explore) return;
+      if (tag === 'input' || tag === 'select' || tag === 'textarea' || explore || gallery) return;
       if (tour && tourWait) return; // don't let the arrow keys skip past something still playing
       if (e.key === 'ArrowRight') goStep(step + 1);
       if (e.key === 'ArrowLeft') goStep(step - 1);
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [step, explore, goStep, tour, tourWait]);
+  }, [step, explore, gallery, goStep, tour, tourWait]);
 
   useEffect(() => {
     if (!w.toast) return;
@@ -82,7 +97,7 @@ export default function App() {
 
   // entering the buyer flow from setup: show the counter scene so it's clear why the story moves to Sunita's phone
   useEffect(() => {
-    if (prevStep.current < 2 && step === 2 && !explore) setHandoff(true);
+    if (prevStep.current < 2 && step === 2 && !explore && !gallery) setHandoff(true);
     if (step !== 2) setHandoff(false);
     prevStep.current = step;
   }, [step]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -96,7 +111,7 @@ export default function App() {
   const firstOf = (s) => STEPS.findIndex((x) => x.sec === s);
   const isWeb = device === 'web';
   const last = step === STEPS.length - 1;
-  const touring = tour && !explore && !handoff;
+  const touring = tour && !explore && !gallery && !handoff;
 
   // buyer device
   const smart = w.buyerDevice === 'smart';
@@ -170,7 +185,8 @@ export default function App() {
       <div className="progress"><div style={{ width: ((step + 1) / STEPS.length) * 100 + '%' }} /></div>
       <div className="story-btns">
         <button className="btn-ghost" onClick={() => goStep(step - 1)} disabled={step === 0}>← {ts('back')}</button>
-        <button className="btn-navy" data-tour="next" onClick={() => (last ? goStep(0) : goStep(step + 1))}>{last ? ts('restart') : ts('next') + ' →'}</button>
+        {last && <button className="btn-ghost" onClick={() => goStep(0)}>{ts('restart')}</button>}
+        <button className="btn-navy" data-tour="next" onClick={() => (last ? openGallery() : goStep(step + 1))}>{last ? ts('gal_see') + ' →' : ts('next') + ' →'}</button>
       </div>
       <button className="tips-link" onClick={() => setTour(!tour)}>{tour ? ts('tour_hide') : ts('tour_show')}</button>
     </div>
@@ -209,6 +225,8 @@ export default function App() {
     </div>
   );
 
+  const galleryPanel = <div lang={siteLang} className="gal-wrap"><Gallery ts={ts} sel={galSel} onShow={showPart} onBack={() => setGallery(false)} compact={isWeb} /></div>;
+
   return (
     <div className={'app' + (touring ? ' tour ' + TOUR[step].focus.map((f) => 'tf-' + f).join(' ') + (tourWait ? ' tour-wait' : '') : '')}>
       <header lang={siteLang}>
@@ -219,15 +237,16 @@ export default function App() {
         </div>
 
         <div className="top-right">
-          <button className={'pill toggle' + (explore ? ' on' : '')} aria-pressed={explore} onClick={() => setExplore(!explore)}><span className="knob" />{ts('explore')}</button>
+          <button className={'pill toggle' + (explore ? ' on' : '')} aria-pressed={explore} onClick={() => { setGallery(false); setExplore(!explore); }}><span className="knob" />{ts('explore')}</button>
           <button className="pill icon" aria-label={sound ? ts('sound_on') : ts('sound_off')} title={sound ? ts('sound_on') : ts('sound_off')} onClick={() => setSound(!sound)}><Icon name={sound ? 'speaker' : 'mute'} size={18} /></button>
           <LangSelect value={siteLang} onChange={changeSite} label={ts('site_lang')} dark />
         </div>
         </div></div>
         <nav className="sections" aria-label="Story sections">
           {SECTIONS.map((k, i) => (
-            <button key={k} className={'pill' + (i === sec && !explore ? ' on' : '')} onClick={() => { setExplore(false); goStep(firstOf(i)); }}>{i + 1} · {ts(k)}</button>
+            <button key={k} className={'pill' + (i === sec && !explore && !gallery ? ' on' : '')} onClick={() => { setExplore(false); setGallery(false); goStep(firstOf(i)); }}>{i + 1} · {ts(k)}</button>
           ))}
+          <button className={'pill gal' + (gallery ? ' on' : '')} onClick={openGallery}><Icon name="spark" size={14} />{ts('gal_title')}</button>
         </nav>
       </header>
 
@@ -235,12 +254,12 @@ export default function App() {
         <main className="stage">
           {buyerCol}
           <section className="col mid">
-            {explore ? explorePanel : storyCard}
+            {gallery ? galleryPanel : explore ? explorePanel : storyCard}
             <Soundbox sb={w.soundbox} t={t} tEn={tEn} sound={sound} />
-            {!explore && step === STEPS.length - 1 && (
+            {!explore && !gallery && step === STEPS.length - 1 && (
               <div className="cs-card" lang={siteLang}><div className="co-badge">{ts('coming_soon')}</div><h2>{ts('co_title')}</h2><p>{ts('co_sub')}</p><ComingSoonSteps t={ts} /></div>
             )}
-            {!explore && <div className="hint" lang={siteLang}>{ts('hint')}</div>}
+            {!explore && !gallery && <div className="hint" lang={siteLang}>{ts('hint')}</div>}
           </section>
           <section className="col shop" aria-label={ts('shop_label')}>
             <div className="col-label">{ts('shop_label')}</div>
@@ -253,7 +272,7 @@ export default function App() {
           {buyerCol}
           <section className="col webcol" aria-label={ts('shop_label')}>
             <div className="webbar">
-              {explore ? explorePanel : storyCard}
+              {gallery ? galleryPanel : explore ? explorePanel : storyCard}
               <div className="webbar-side"><div className="col-label">{ts('shop_label')}</div>{shopControls}</div>
             </div>
             <Browser title={'UdhaarPay · ' + t('w_dashboard')}>

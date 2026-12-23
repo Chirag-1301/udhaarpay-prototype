@@ -21,7 +21,7 @@ export const TOUR = [
   { focus: ['buyer', 'shop'], targets: ['alert-choices', 'alert-ask'], hint: 'tour13', done: (w) => w.alertActed, then: () => 'hard' },
   { focus: ['buyer', 'shop'], targets: ['appr-choices', 'appr-part'], hint: 'tour14', done: (w) => w.decided, then: () => 'hard' },
   { focus: ['shop'], targets: ['next'], hint: 'tour15' },
-  { focus: ['mid', 'shop'], targets: ['next'], hint: 'tour16' },
+  { focus: ['mid', 'shop'], targets: ['next'], hint: 'tour16b' },
 ];
 
 const ANCHOR = { buyer: '.col.buyer .device-wrap', shop: '.col.shop .device-wrap, .webcol .browser', mid: '.story' };
