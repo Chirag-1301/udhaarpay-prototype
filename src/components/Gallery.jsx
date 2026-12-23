@@ -55,27 +55,54 @@ export const RANKED = [
 // hints quote the app's own button names, so they match in every language
 const hintVars = (ts, h) => ({ n: ts.who('sunita'), ...Object.fromEntries(Object.entries(h).map(([k, v]) => [k, ts(v)])) });
 
-function Group({ g, ts, sel, onShow }) {
+// ⓘ: a small button beside each feature and part. It opens a one-line description (gi_<key>)
+// under that group; the same line is the button's tooltip.
+function Info({ k, label, ts, info, onInfo }) {
+  const open = info === k;
+  return (
+    <button type="button" className={'gal-i' + (open ? ' on' : '')} aria-label={ts('gal_about', { x: label })}
+      aria-expanded={open} title={ts('gi_' + k)} onClick={(e) => { e.stopPropagation(); onInfo(open ? null : k); }}>i</button>
+  );
+}
+
+// the description line for whichever ⓘ in this group is open
+function Desc({ keys, ts, info, name }) {
+  if (!info || !keys.includes(info)) return null;
+  return <p className="gal-desc" role="note"><b>{name(info)}</b> {ts('gi_' + info)}</p>;
+}
+
+function Group({ g, ts, sel, onShow, info, onInfo }) {
+  const keys = [g.key, ...g.parts.map((p) => p.id)];
+  const name = (k) => ts(k === g.key ? k : 'gp_' + k);
   return (
     <div className="gal-group">
-      <div className="ex-title">{ts(g.key)}{g.tag && <i className="gal-tag">{ts('gt_' + g.tag)}</i>}</div>
+      <div className="ex-title">
+        {ts(g.key)}{g.tag && <i className="gal-tag">{ts('gt_' + g.tag)}</i>}
+        {g.tag && <Info k={g.key} label={ts(g.key)} ts={ts} info={info} onInfo={onInfo} />}
+      </div>
       <div className="gal-grid">
         {g.parts.map((p) => (
-          <button key={p.id} className={'gal-btn' + (sel === p.id ? ' on' : '')} onClick={() => onShow(p)}>
-            <Icon name="play" size={12} />{ts('gp_' + p.id)}
-          </button>
+          <span key={p.id} className={'gal-item' + (sel === p.id ? ' on' : '')}>
+            <button className={'gal-btn' + (sel === p.id ? ' on' : '')} onClick={() => onShow(p)}>
+              <Icon name="play" size={12} />{ts('gp_' + p.id)}
+            </button>
+            <Info k={p.id} label={ts('gp_' + p.id)} ts={ts} info={info} onInfo={onInfo} />
+          </span>
         ))}
       </div>
+      <Desc keys={keys} ts={ts} info={info} name={name} />
     </div>
   );
 }
 
 export default function Gallery({ ts, sel, onShow, onBack, compact }) {
   const cur = GROUPS.flatMap((g) => g.parts).find((p) => p.id === sel);
+  const [info, setInfo] = React.useState(null);
+  const rankedKeys = RANKED.map(([key]) => key);
   return (
     <div className={'story gallery' + (compact ? ' compact' : '')}>
       <h1>{ts('gal_title')}</h1>
-      <p>{ts('gal_body')}</p>
+      <p>{ts('gal_body')} {ts('gal_tip')}</p>
       {cur && (
         <div className="gal-now" role="status">
           <b>{ts('gp_' + cur.id)}</b>
@@ -83,16 +110,18 @@ export default function Gallery({ ts, sel, onShow, onBack, compact }) {
         </div>
       )}
       <div className="gal-groups">
-        {GROUPS.filter((g) => g.tag).map((g) => <Group key={g.key} g={g} ts={ts} sel={sel} onShow={onShow} />)}
+        {GROUPS.filter((g) => g.tag).map((g) => <Group key={g.key} g={g} ts={ts} sel={sel} onShow={onShow} info={info} onInfo={setInfo} />)}
         <div className="gal-group">
           <div className="ex-title">{ts('g_ranked')}</div>
           <div className="gal-grid">
             {RANKED.map(([key, tag]) => (
-              <span key={key} className={'gal-later ' + tag}>{ts(key)}<i>{ts('gt_' + tag)}</i></span>
+              <span key={key} className={'gal-later ' + tag}>{ts(key)}<i>{ts('gt_' + tag)}</i>
+                <Info k={key} label={ts(key)} ts={ts} info={info} onInfo={setInfo} /></span>
             ))}
           </div>
+          <Desc keys={rankedKeys} ts={ts} info={info} name={(k) => ts(k)} />
         </div>
-        {GROUPS.filter((g) => !g.tag).map((g) => <Group key={g.key} g={g} ts={ts} sel={sel} onShow={onShow} />)}
+        {GROUPS.filter((g) => !g.tag).map((g) => <Group key={g.key} g={g} ts={ts} sel={sel} onShow={onShow} info={info} onInfo={setInfo} />)}
       </div>
       <div className="story-btns">
         <button className="btn-navy" onClick={onBack}>{ts('back_story')}</button>
