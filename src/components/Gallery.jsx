@@ -40,7 +40,6 @@ export const GROUPS = [
     { id: 'plan', step: 8 },
     { id: 'edit', step: 8, hint: { b: 'edit', c: 'approve_plan' } },
     { id: 'rem', step: 10, hint: {} },
-    { id: 'auto', step: 9, prep: (w) => { w.shop = 'settings'; w.toast = null; }, hint: { s: 'set_reminders', b: 'set_send_auto' } },
     { id: 'alert', step: 12 },
     { id: 'pause', step: 10, hint: { b: 'stop_rem' } },
   ] },

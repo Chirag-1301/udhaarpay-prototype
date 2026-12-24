@@ -267,7 +267,7 @@ function Plan({ p, w, d, t }) {
             </div>
           </>
         )}
-        {!editing && <div className="muted small center">{w.autoSend ? t('set_auto_on') : t('autosend_off')}</div>}
+        {!editing && !w.planApproved && <div className="muted small center">{t('plan_waits')}</div>}
       </div>
     </>
   );
@@ -347,10 +347,10 @@ function Settings({ p, w, d, t }) {
             </div>
           </div>
           <div className="set-item">
-            <div>{t('set_reminders')}</div>
+            <div>{t('set_reminders')}</div><div className="muted small">{t('set_auto_later')}</div>
             <div className={seg + ' mt'}>
-              <button className={!w.autoSend ? 'on' : ''} onClick={() => d({ type: 'autoSend', value: false })}>{t('set_ask_first')}</button>
-              <button className={w.autoSend ? 'on' : ''} onClick={() => d({ type: 'autoSend', value: true })}>{t('set_send_auto')}</button>
+              <button className="on">{t('set_ask_first')}</button>
+              <button disabled className="locked">{t('set_send_auto')}</button>
             </div>
           </div>
           <div className="set-item">

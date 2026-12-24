@@ -812,3 +812,6 @@ button.obc-field { text-align: left; font: inherit; color: inherit; background: 
 /* a Send reminder that a rule stops: says why, can't be tapped */
 .i-btn.blocked, .a-btn.blocked, .wbtn.blocked { background: #EEF1F6; color: #4A5468; font-weight: 600; font-size: 13.5px; cursor: default; }
 .l-blocked { border-radius: 18px; background: #F3EEE8; color: #4A3B2F; font-size: 19px; font-weight: 600; padding: 16px 18px; text-align: center; line-height: 1.35; }
+
+/* auto-send is shown but locked until after the pilot */
+button.locked { opacity: .45; cursor: not-allowed; }

@@ -235,9 +235,9 @@ function Rules({ w, d, t }) {
       <div className="wpanel grow3">
         <h3>{t('set_rules')}</h3>
         <div className="wset"><div>{t('set_limit')}</div><div className="slider-row"><input type="range" min="0" max="3000" step="100" value={w.limit} aria-label={t('set_limit')} onChange={(e) => d({ type: 'limit', value: Number(e.target.value) })} /><b>{rupees(w.limit)}</b></div></div>
-        <div className="wset"><div>{t('set_reminders')}</div><div className="i-seg mt">
-          <button className={!w.autoSend ? 'on' : ''} onClick={() => d({ type: 'autoSend', value: false })}>{t('set_ask_first')}</button>
-          <button className={w.autoSend ? 'on' : ''} onClick={() => d({ type: 'autoSend', value: true })}>{t('set_send_auto')}</button></div></div>
+        <div className="wset"><div>{t('set_reminders')}</div><div className="small muted">{t('set_auto_later')}</div><div className="i-seg mt">
+          <button className="on">{t('set_ask_first')}</button>
+          <button disabled className="locked">{t('set_send_auto')}</button></div></div>
         <div className="wset"><div>{t('set_sb_says')}</div><div className="i-seg mt">
           {[['full', 'sb_full'], ['amount', 'sb_amount'], ['off', 'sb_off']].map(([v, k]) => <button key={v} className={w.sbMode === v ? 'on' : ''} onClick={() => d({ type: 'sbMode', value: v })}>{t(k)}</button>)}</div></div>
         <div className="wset row"><div className="grow">{t('set_new_limit')}</div><b>{rupees(3000)}</b></div>

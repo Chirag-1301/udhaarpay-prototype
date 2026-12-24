@@ -17,7 +17,7 @@ Built by Chirag Khandelwal (2511095) for the Razorpay AI PM take-home, Track 2: 
 - **Four shopkeeper interfaces:** iPhone, Android (Material), Lite (big buttons and read-aloud for first-time phone users) and a web dashboard with analytics, each shown inside a Razorpay-style app with UdhaarPay embedded.
 - **Seven languages:** English, Hindi, Bengali, Marathi, Telugu, Tamil and Kannada. Set the site, the shopkeeper app and the buyer's messages separately.
 - **Guided story or free tapping.** Sixteen story steps cover setup, the buyer flow, the shopkeeper flow, AI collection, what happens when she doesn't pay, and online business payments (coming soon). Turn on *Free explore* to jump to any screen.
-- **All features.** The deck's ten features in its ranked order. Each part of the four built (Must) features has a *Show me* button that opens it on the right device, and an ⓘ with a one-line description. The six later features carry their MoSCoW tag.
+- **All features.** The deck's ten features in its ranked order. Each part of the four built (Must) features has a button that opens it on the right device, and an ⓘ with a one-line description. The six later features carry their MoSCoW tag.
 - **Soundbox.** It slides in only when it speaks, with a tone and a spoken line in the shop's language. Turn sound on with the speaker button.
 
 Keyboard: ← and → move through the story.

@@ -31,7 +31,7 @@ The decision maker's call set the direction. From there the work went to the pro
 | Stage | Setup |
 | --- | --- |
 | Research | One evidence file from public sources (Razorpay docs, NPCI, RBI, WhatsApp pricing, the LBS kirana study, rivals' results), which the three agents above argued from. |
-| Build and test loop | I designed how the website should look. Claude wrote the code, built it, and ran Playwright scripts that click through every story step and every *Show me* button on each device. It read the screenshots, fixed what was wrong, pushed to GitHub and checked that the Vercel deploy succeeded. |
+| Build and test loop | I designed how the website should look. Claude wrote the code, built it, and ran Playwright scripts that click through every story step and every feature button on each device. It read the screenshots, fixed what was wrong, pushed to GitHub and checked that the Vercel deploy succeeded. |
 | Video | I gave the concept, the flow and the direction, and decided how, what and when to animate. Claude built the scenes as an animated web page, filmed it frame by frame and encoded it scene by scene. My recorded voiceover was added on top without re-encoding the audio. |
 | Deck | Built in Claude's slide editor. I reworked it with comments on the slides, which Claude answered and applied, and with Claude working inside the deck. |
 | Review | An independent agent that had not seen the work being made scored the video and prototype against the brief's scorecard and checkpoints. It found 3 critical and 8 major shortfalls. Before submitting I asked Claude to review all deliverables again. |
@@ -52,14 +52,14 @@ Other corrections:
 
 | What went wrong | Caught by | Fix |
 | --- | --- | --- |
-| The deck listed features the prototype showed only inside the guided story | Me | Finished the partly built Musts and added an All features page with a *Show me* button for each part |
+| The deck listed features the prototype showed only inside the guided story | Me | Finished the partly built Musts and added an All features page where each part opens on the right device |
 | The video and the prototype used different customers, dates and AI plans under the same names | Me | Moved the prototype onto the video's data and timeline |
 | The first drafts had no business case, no success metrics and no reason AI beats a fixed rule | Review agent | Added the ₹11 cost, what Razorpay gets back, the pilot metrics and the Mohan and Sunita example |
 | The video's brown QR said "Buy now, pay later", which reads as lending | Final Claude review | Re-rendered that scene to say "Add to your tab at this shop"; the voiceover is untouched |
 
 ## 4. What AI did versus what I decided
 
-**Claude did:** the research and evidence file, the opposing-agent analysis, all code (about 4,100 lines across 24 commits), the translations into six Indian languages, building and encoding the video scenes to my direction, the music and soundbox voice, the one-pager layout, the first drafts of the deck, and the test scripts and visual checks.
+**Claude did:** the research and evidence file, the opposing-agent analysis, all code (about 4,100 lines), the translations into six Indian languages, building and encoding the video scenes to my direction, the music and soundbox voice, the one-pager layout, the first drafts of the deck, and the test scripts and visual checks.
 
 **What it sped up:** I estimate this would have taken me about 200 hours without AI, or roughly two months at four hours a day. With Claude it took three days, 22 to 24 December. The biggest savings were in writing the code, translating the app into six languages, and testing every screen after each change.
 
@@ -76,7 +76,7 @@ Other corrections:
 | Supplier pay later | Shown as "coming soon", after the pilot, so the deck shows where this leads |
 | Rules | I asked for a regulatory check (DPDP, RBI lending rules, GDPR) before settling consent and the interest-free tab |
 | Scope | Features ranked by RICE with MoSCoW; the four Musts are what the prototype builds |
-| How much the AI does alone | Auto-send is built but off by default; in the pilot Ramesh approves every plan |
+| How much the AI does alone | No auto-send in the pilot: Ramesh approves every plan |
 | Deck | Read without a presenter, no point repeated, at most 10 slides |
 | Review | An independent agent scores the work as a panel would, and the video and prototype are rebuilt to tell one story |
 
@@ -90,7 +90,7 @@ Other corrections:
 
 **Risks**
 
-- A wrong reminder can cost a shop a regular customer. The design limits this: Ramesh approves every plan in the pilot, auto-send is off by default, reminders go only between 9 am and 7 pm, at most 2 a week, and only to buyers who opted in, who can reply STOP.
+- A wrong reminder can cost a shop a regular customer. The design limits this: Ramesh approves every plan in the pilot, reminders go only between 9 am and 7 pm, at most 2 a week, and only to buyers who opted in, who can reply STOP.
 - The tab is interest-free and record-only, but a legal check that it is not lending under RBI's Digital Lending Directions is listed as a pilot need, not done.
 - The six Indian-language versions were translated by Claude and need a native-speaker check before any pilot.
 - AI-written figures can be wrong, which is why every figure is linked to its source.
@@ -98,7 +98,7 @@ Other corrections:
 **Verification steps**
 
 - Every figure in the deck links to a public source on its last slide. Claude rechecked each one against its source in the final review.
-- Playwright scripts check the prototype after each change: all 27 *Show me* buttons open the right part, the 16-step story reaches the end on iPhone, Android, Lite and web with no page errors, and each of the 37 ⓘ icons shows its own one-line description.
+- Playwright scripts check the prototype after each change: all 26 feature buttons open the right part, the 16-step story reaches the end on iPhone, Android, Lite and web with no page errors, and each of the 36 ⓘ icons shows its own one-line description.
 - Every slide and the one-pager were rendered and checked for overflow and fit. The one-pager's PowerPoint passes file validation.
 - The video was checked on stills at its busiest moments and its audio with PocketSphinx. The final file's voiceover was confirmed identical, byte for byte, to my recording.
 - The independent review agent's scorecard and the final review set the last round of fixes listed in section 3.

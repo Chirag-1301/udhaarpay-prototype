@@ -82,7 +82,6 @@ export function baseWorld() {
     entries: [],
     planApproved: false,
     planEdits: {},
-    autoSend: false,
     sbMode: 'full', // what the soundbox says: 'full' (amount and date), 'amount', 'off'
     limit: 1000,
     reminders: 0,
@@ -246,7 +245,7 @@ export const STEPS = [
     pay(w, 'raju', 450, '2027-02-02'); pay(w, 'mohan', 620, '2027-02-02'); pay(w, 'farida', 1000, '2027-02-03');
     pay(w, 'geeta', 1890, '2027-02-04'); pay(w, 'meena', 1410, '2027-02-05'); pay(w, 'anil', 680, '2027-02-06');
     w.cust.sunita.sent = [...w.cust.sunita.sent, '2027-02-03'];
-    w.day = DAY_ALERT; w.clock = '9:10'; w.reminders = 2; w.buyer = 'waReminder2'; w.shop = 'alert'; w.soundbox = null;
+    w.day = DAY_ALERT; w.clock = '9:10'; w.planApproved = false; w.reminders = 2; w.buyer = 'waReminder2'; w.shop = 'alert'; w.soundbox = null;
   } },
   // 9 Feb, 6:45 pm: Sunita is back at the counter and asks for ₹250 more.
   { sec: 4, apply: (w) => {
@@ -386,7 +385,6 @@ export function reducer(state, a) {
       w.request = null; break;
     }
     case 'limit': w.limit = a.value; break;
-    case 'autoSend': w.autoSend = a.value ?? !w.autoSend; break;
     case 'sbMode': w.sbMode = a.value; break;
     case 'sbTest': announce(w, 'test'); break;
     case 'note': toast(w, a.key, a.vars); break;
